@@ -1,0 +1,14 @@
+// Main store
+let memoryDNA = new Map();          // or an array/object if you prefer
+
+// Each memory/idea object typically needs:
+{
+  id: string,                       // unique ID
+  sequence: string | object,        // the actual idea / pattern / code snippet
+  version: number,                  // increments when improved
+  parentId: string | null,          // what it was derived from
+  fitness: number,                  // how useful / successful it has been
+  tags: string[],                   // keywords for matching
+  lastUsed: Date,
+  usageCount: number
+}
