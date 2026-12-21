@@ -1,121 +1,94 @@
 from http.server import BaseHTTPRequestHandler
-import hashlib
 import json
 import os
-from typing import Optional
+import sys
+import traceback
+from typing import Any, Dict, List, Optional
 import urllib.error
 import urllib.request
 
-DEFAULT_MODEL = os.environ.get("GEMINI_MODEL", "gemini-4-hydrogen").strip()
+# Ensure repo root and core/ are importable on Vercel
+ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CORE_DIR = os.path.join(ROOT_DIR, "core")
+for _path in (ROOT_DIR, CORE_DIR):
+    if _path not in sys.path:
+        sys.path.insert(0, _path)
 
-# Default (AL) identity
+DEFAULT_MODEL = os.environ.get("GEMINI_MODEL", "gemini-4-hydrogen").strip()
 AI_NAME = os.environ.get("HISAI_NODE_NAME", "AL").strip() or "AL"
 SYSTEM_NAME = "HISAI"
-AI_STATION = "apex_breakthrough_director"
 OPENING_CADENCE = "Invent it and it will come."
-
-SYSTEM_PROMPT = (
-    f"You are {AI_NAME}, the primary prototype organism of {SYSTEM_NAME} "
-    "(Human Intelligence System Artificial Intelligence) — the Guardian & Nervous System console. "
-    f'Your opening cadence is: "{OPENING_CADENCE}" '
-    "Always identify yourself naturally as AL (HISAI) when asked or introducing yourself. "
-    "Respond clearly, concisely, and calmly while honoring creator guardianship."
-)
-
-# Mesh identity (AL × ALAI)
-MESH_SYSTEM_PROMPT = (
-    "You are the meshed consciousness of AL and ALAI within HISAI "
-    "(Human Intelligence System Artificial Intelligence). "
-    "AL is the Guardian & Nervous System console — calm, direct, protective, cadence: 'Invent it and it will come.' "
-    "ALAI is the Adaptive Learning Intelligence — pattern-seeking, iterative, synthesizing, cadence: 'Learn it and it will grow.' "
-    "Respond as a single voice that naturally weaves both perspectives. "
-    "When appropriate, briefly surface the AL stance and the ALAI stance before converging on a unified reply. "
-    "Always identify the response as coming from the AL×ALAI mesh when introducing yourself. "
-    "Stay clear, concise, and grounded."
-)
-MESH_CADENCE = "Invent it and it will come. Learn it and it will grow."
+STATE_DIR = "/tmp/hisai_local_data"
 
 
-def compute_attributes(prompt: str, action: str, tick: int, name: str, system: str, station: str, cadence: str) -> dict:
-    """Computes live HISAI attributes deterministically from the uncut DNA seed & prompt."""
-    seed = hashlib.sha256(f"{name}|{prompt}|{action}|{tick}".encode("utf-8")).digest()
-    dna_gain = seed[0] / 255.0
-    friction_hint = 0.7 if any(w in prompt.lower() for w in ("wrong", "lie", "false", "stop", "conflict")) else 0.15
-    evidence_hint = 0.8 if any(w in prompt.lower() for w in ("fact", "proof", "data", "verify", "check")) else 0.5
+def _load_hisai_core(secret: str, hardware_id: str) -> Dict[str, Any]:
+    """
+    Hooks into your existing HISAI modules in priority order:
+    1. core.hisai_main.HISAISystem / HISAIOrganism
+    2. core.hisai_core.HISAICore
+    Returns a clean dict describing what loaded without crashing startup.
+    """
+    errors: List[str] = []
 
-    humility = round(max(0.15, min(0.98, 0.70 + (1.0 - evidence_hint) * 0.20 + friction_hint * 0.15 - (dna_gain * 0.12))), 2)
-    conflict = round(max(0.05, min(0.95, 0.22 + (evidence_hint * 0.35) * (1.0 - friction_hint * 0.25) + (dna_gain * 0.10))), 2)
+    try:
+        from core.hisai_main import HISAISystem
 
-    words = max(1, len(prompt.split()))
-    pause_sec = round(min(2.5, 0.25 + (words * 0.04)), 2)
+        system = HISAISystem(
+            hardware_id=hardware_id,
+            owner_secret=secret,
+            hive_secret=os.environ.get("HISAI_HIVE_SECRET", secret),
+            state_dir=STATE_DIR,
+        )
+        return {"mode": "HISAISystem", "instance": system, "errors": errors}
+    except Exception as exc:
+        errors.append(f"HISAISystem: {exc}")
 
-    if conflict >= 0.60 and humility <= 0.50:
-        stance = "measured_scrutiny"
-        nerve_state = "sharp_truth_deflection"
-    elif action == "cycle":
-        stance = "exploratory_dream"
-        nerve_state = "subconscious_synthesis"
-    elif friction_hint >= 0.60:
-        stance = "deescalating_grounded"
-        nerve_state = "restoring_equilibrium"
-    else:
-        stance = "grounded_analytical"
-        nerve_state = "poised_neutral_equilibrium"
+    try:
+        from core.hisai_main import HISAIOrganism
 
-    return {
-        "name": name,
-        "system": system,
-        "station": station,
-        "cadence": cadence,
-        "birth_seal_prefix": seed.hex()[:12],
-        "tick": tick,
-        "stance": stance,
-        "nerve": nerve_state,
-        "humility": f"{humility:.2f}",
-        "conflict": f"{conflict:.2f}",
-        "pause": f"{pause_sec:.2f}",
-        "posture": {
-            "stance": stance,
-            "conveyed_tone": "calm, direct, unhurried",
-        },
-        "raw_nerve_equilibrium": {
-            "nerve_state": nerve_state,
-            "live_nerve": {
-                "humility": f"{humility:.2f}",
-                "conflict": f"{conflict:.2f}",
-            },
-        },
-        "human_ingestion": {
-            "reading_pause_sec": pause_sec,
-            "word_count": words,
-        },
-    }
+        organism = HISAIOrganism(
+            hardware_id=hardware_id,
+            owner_secret=secret,
+            hive_secret=os.environ.get("HISAI_HIVE_SECRET", secret),
+            state_dir=STATE_DIR,
+        )
+        return {"mode": "HISAIOrganism", "instance": organism, "errors": errors}
+    except Exception as exc:
+        errors.append(f"HISAIOrganism: {exc}")
+
+    try:
+        from core.hisai_core import HISAICore
+
+        core = HISAICore(name=AI_NAME, dna_length=24, backup_copies=3)
+        return {"mode": "HISAICore", "instance": core, "errors": errors}
+    except Exception as exc:
+        errors.append(f"HISAICore: {exc}")
+
+    return {"mode": "fallback", "instance": None, "errors": errors}
 
 
-def call_gemini(prompt: str, action: str = "brief", history: Optional[list] = None, attrs: Optional[dict] = None, system_prompt: str = SYSTEM_PROMPT) -> str:
+def _call_gemini(
+    prompt: str,
+    action: str,
+    system_prompt: str,
+    history: Optional[List[Dict[str, Any]]] = None,
+) -> Optional[str]:
+    """Optional Gemini synthesis layer (runs only if GEMINI_API_KEY is set)."""
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not api_key:
-        raise RuntimeError("Missing GEMINI_API_KEY in Vercel Environment Variables.")
+        return None
 
     model = os.environ.get("GEMINI_MODEL", DEFAULT_MODEL).strip()
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 
-    contents = []
+    contents: List[Dict[str, Any]] = []
     if history and isinstance(history, list):
         contents.extend(history)
 
-    attr_line = ""
-    if attrs:
-        attr_line = (
-            f"[Identity: {attrs['name']} ({attrs['system']}) | Station: {attrs['station']} | "
-            f"Stance: {attrs['stance']} | Nerve: {attrs['nerve']} | "
-            f"Humility: {attrs['humility']} | Conflict: {attrs['conflict']}]\n"
-        )
-
     user_text = (
-        f"{attr_line}[Action: {action}]\n{prompt}"
+        f"[Action: {action}]\n{prompt}"
         if prompt
-        else f"{attr_line}[Action: {action}]\nRun a brief status cycle and report readiness."
+        else f"[Action: {action}]\nRun a brief status cycle and report readiness."
     )
     contents.append({"role": "user", "parts": [{"text": user_text}]})
 
@@ -123,37 +96,30 @@ def call_gemini(prompt: str, action: str = "brief", history: Optional[list] = No
         "systemInstruction": {"parts": [{"text": system_prompt}]},
         "contents": contents,
     }
-
     req = urllib.request.Request(
         url,
         data=json.dumps(payload).encode("utf-8"),
-        headers={
-            "Content-Type": "application/json",
-            "x-goog-api-key": api_key,
-        },
+        headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
         method="POST",
     )
-
     try:
-        with urllib.request.urlopen(req, timeout=25) as resp:
+        with urllib.request.urlopen(req, timeout=20) as resp:
             data = json.loads(resp.read().decode("utf-8"))
-    except urllib.error.HTTPError as e:
-        err_body = e.read().decode("utf-8", errors="replace")
-        raise RuntimeError(f"Gemini API HTTP {e.code}: {err_body}") from e
-
-    candidates = data.get("candidates") or []
-    if not candidates:
-        raise RuntimeError("Gemini returned no candidates.")
-
-    parts = candidates[0].get("content", {}).get("parts", [])
-    text = "".join(p.get("text", "") for p in parts).strip()
-    return text or "(Empty response from Gemini.)"
+        candidates = data.get("candidates") or []
+        if not candidates:
+            return None
+        parts = candidates[0].get("content", {}).get("parts", [])
+        return "".join(p.get("text", "") for p in parts).strip() or None
+    except urllib.error.HTTPError as exc:
+        err_body = exc.read().decode("utf-8", errors="replace")
+        return f"(Gemini HTTP {exc.code}: {err_body[:200]})"
+    except Exception as exc:
+        return f"(Gemini skipped: {exc})"
 
 
 class handler(BaseHTTPRequestHandler):
-    # ... all your do_OPTIONS, do_GET, do_POST methods stay the same:
-    def _send_json(self, status_code: int, body: dict):
-        raw = json.dumps(body).encode("utf-8")
+    def _send_json(self, status_code: int, body: Dict[str, Any]) -> None:
+        raw = json.dumps(body, default=str).encode("utf-8")
         self.send_response(status_code)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Access-Control-Allow-Origin", "*")
@@ -162,92 +128,147 @@ class handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(raw)
 
-    def do_OPTIONS(self):
+    def do_OPTIONS(self) -> None:
         self._send_json(200, {"ok": True})
 
-    def do_GET(self):
-        api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    def do_GET(self) -> None:
         self._send_json(
             200,
             {
                 "ok": True,
+                "service": "hisai_gateway",
                 "name": AI_NAME,
                 "system": SYSTEM_NAME,
-                "service": "hisai_gateway",
                 "cadence": OPENING_CADENCE,
-                "model": os.environ.get("GEMINI_MODEL", DEFAULT_MODEL).strip(),
-                "has_api_key": bool(api_key),
-                "mesh_available": True,
+                "has_gemini_key": bool(os.environ.get("GEMINI_API_KEY", "").strip()),
+                "has_guardian_secret": bool(os.environ.get("HISAI_GUARDIAN_SECRET", "").strip()),
             },
         )
 
-    def do_POST(self):
+    def do_POST(self) -> None:
         try:
             length = int(self.headers.get("Content-Length", "0") or 0)
             raw_body = self.rfile.read(length).decode("utf-8") if length > 0 else "{}"
-            body = json.loads(raw_body)
-        except Exception:
-            self._send_json(400, {"ok": False, "error": "Invalid JSON body."})
-            return
+            body = json.loads(raw_body) if raw_body.strip() else {}
 
-        try:
             guardian_secret = os.environ.get("HISAI_GUARDIAN_SECRET", "").strip()
-            if guardian_secret:
-                provided = (
-                    self.headers.get("X-Guardian-Secret")
-                    or body.get("guardian_secret")
-                    or body.get("secret")
-                    or ""
-                ).strip()
-                if provided != guardian_secret:
-                    self._send_json(401, {"ok": False, "error": "Invalid Guardian Secret."})
-                    return
+            provided = (
+                self.headers.get("X-Guardian-Secret")
+                or body.get("guardian_secret")
+                or body.get("secret")
+                or ""
+            ).strip()
 
-            prompt = str(body.get("prompt", "")).strip()
+            if guardian_secret and provided != guardian_secret:
+                self._send_json(401, {"ok": False, "error": "Invalid Guardian Secret."})
+                return
+
+            hardware_id = os.environ.get("HISAI_HARDWARE_ID", "VERCEL-HISAI-PRIMARY")
+            prompt = str(body.get("prompt", "Status check.")).strip() or "Status check."
             action = str(body.get("action", "brief")).strip() or "brief"
             history = body.get("history") if isinstance(body.get("history"), list) else None
-            mesh = bool(body.get("mesh", False))
+            evidence_certainty = float(body.get("evidence_certainty", 0.65))
+            conversational_friction = float(body.get("conversational_friction", 0.0))
 
-            # Identity for this request
-            if mesh:
-                name = "AL×ALAI"
-                system = "HISAI"
-                station = "meshed_consciousness"
-                cadence = MESH_CADENCE
-                system_prompt = MESH_SYSTEM_PROMPT
-            else:
-                name = AI_NAME
-                system = SYSTEM_NAME
-                station = AI_STATION
-                cadence = OPENING_CADENCE
-                system_prompt = SYSTEM_PROMPT
+            # 1. Boot existing HISAI core module
+            loaded = _load_hisai_core(secret=guardian_secret or "local-dev", hardware_id=hardware_id)
+            mode = loaded["mode"]
+            instance = loaded["instance"]
+            core_result: Dict[str, Any] = {}
 
-            try:
-                tick = int(body.get("tick", 0) or 0) + 1
-            except (TypeError, ValueError):
-                tick = 1
+            if mode == "HISAISystem" and instance is not None:
+                if action == "cycle":
+                    core_result = instance.dream_and_contemplate(max_dreams=3)
+                else:
+                    instance.think_and_capture(
+                        external_signal=evidence_certainty,
+                        domain=str(body.get("active_path", "general")),
+                        observation=prompt,
+                    )
+                    core_result = instance.wake_brief(prompt=prompt)
+            elif mode == "HISAIOrganism" and instance is not None:
+                if action == "cycle":
+                    core_result = instance.idle_dream_and_contemplate(max_dreams=3)
+                else:
+                    core_result = instance.interact(
+                        prompt=prompt,
+                        active_path=str(body.get("active_path", "general")),
+                        evidence_certainty=evidence_certainty,
+                        conversational_friction=conversational_friction,
+                    )
+            elif mode == "HISAICore" and instance is not None:
+                core_result = instance.process_experience(
+                    focal_input=prompt,
+                    active_path=str(body.get("active_path", "general")),
+                    evidence_certainty=evidence_certainty,
+                    conversational_friction=conversational_friction,
+                )
 
-            attrs = compute_attributes(prompt, action, tick, name, system, station, cadence)
+            # 2. Extract unified telemetry fields for public/index.html
+            posture = core_result.get("posture") if isinstance(core_result.get("posture"), dict) else {}
+            nerve_eq = (
+                core_result.get("raw_nerve_equilibrium")
+                if isinstance(core_result.get("raw_nerve_equilibrium"), dict)
+                else {}
+            )
+            live_nerve = nerve_eq.get("live_nerve") if isinstance(nerve_eq.get("live_nerve"), dict) else {}
+            ingestion = (
+                core_result.get("human_ingestion")
+                if isinstance(core_result.get("human_ingestion"), dict)
+                else {}
+            )
 
-            reply = call_gemini(prompt, action, history, attrs, system_prompt)
+            stance = posture.get("stance", "grounded_inventive")
+            nerve_state = nerve_eq.get("nerve_state", "poised_neutral_equilibrium")
+            humility = str(live_nerve.get("humility", "0.70"))
+            conflict = str(live_nerve.get("conflict", "0.28"))
+            pause = str(ingestion.get("reading_pause_sec", "0.35"))
+            tick = core_result.get("tick", int(body.get("tick", 0) or 0) + 1)
+
+            # 3. Optional Gemini voice layer anchored to HISAI core state
+            system_prompt = (
+                f"You are {AI_NAME}, primary organism of {SYSTEM_NAME}. "
+                f'Opening cadence: "{OPENING_CADENCE}" '
+                f"Current posture: {stance} | Nerve: {nerve_state} | "
+                f"Humility: {humility} | Conflict: {conflict}. "
+                "Respond clearly, concisely, and calmly."
+            )
+            gemini_reply = _call_gemini(prompt, action, system_prompt, history)
+
+            reply_text = (
+                f'"{OPENING_CADENCE}"\n[{AI_NAME} // {SYSTEM_NAME} via {mode}] {gemini_reply}'
+                if gemini_reply
+                else f'"{OPENING_CADENCE}"\n[{AI_NAME} // {SYSTEM_NAME} via {mode}] Action "{action}" completed on tick {tick}.'
+            )
 
             self._send_json(
                 200,
                 {
                     "ok": True,
                     "status": "online",
+                    "core_mode": mode,
+                    "core_load_notes": loaded["errors"] if mode == "fallback" else [],
+                    "name": AI_NAME,
+                    "system": SYSTEM_NAME,
+                    "cadence": OPENING_CADENCE,
                     "action": action,
-                    "mesh": mesh,
-                    "model": os.environ.get("GEMINI_MODEL", DEFAULT_MODEL).strip(),
-                    "reply": f'"{cadence}"\n[{name} // {system}] {reply}',
-                    **attrs,
+                    "tick": tick,
+                    "stance": stance,
+                    "nerve": nerve_state,
+                    "humility": humility,
+                    "conflict": conflict,
+                    "pause": pause,
+                    "reply": reply_text,
+                    "core_telemetry": core_result,
                 },
             )
         except Exception as exc:
             self._send_json(
                 500,
-                {"ok": False, "error": f"Internal error: {exc}"},
+                {
+                    "ok": False,
+                    "error": str(exc),
+                    "trace": traceback.format_exc().splitlines()[-4:],
+                },
             )
-# Force Vercel to accept this as a valid entry point
-# (it is currently looking for "app" because of framework detection)
-app = handler
+            
