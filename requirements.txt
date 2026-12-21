@@ -1,0 +1,2 @@
+# HISAI Core Engine - Python Standard Library Only (zero external dependencies for the organism itself)
+flask>=3.0
