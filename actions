@@ -1,0 +1,8 @@
+let currentAction = {
+  intent: string,                   // what the user/system is trying to do
+  activeBox: string | null,         // which box is currently running
+  routeHistory: string[],           // path taken so far (prevents wrong turns)
+  stepIndex: number,
+  context: object,                  // temporary data passed between boxes
+  status: "running" | "waiting" | "done" | "error"
+};
