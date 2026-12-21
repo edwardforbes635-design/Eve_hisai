@@ -2,6 +2,8 @@ from flask import Flask, request, jsonify
 
 app = Flask(__name__)
 
+__init__.py (variable: app)
+  hisai_gateway.py (variable: handler)
 
 @app.get("/")
 def read_root():
