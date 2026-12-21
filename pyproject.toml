@@ -1,2 +1,2 @@
 [tool.vercel]
-entrypoint = "hisai_gateway:handler"
+entrypoint = "app/hisai_gateway:handler"
