@@ -1,0 +1,2 @@
+let conversationLog = [];           // raw or condensed notes
+let pendingIdeas = [];              // ideas waiting to be turned into DNA or boxes
