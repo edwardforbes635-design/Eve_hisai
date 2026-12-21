@@ -1,0 +1,13 @@
+// Collection of available boxes
+let codeBoxes = new Map();
+
+// Each box typically needs:
+{
+  name: string,                     // e.g. "validateInput", "saveToMemory", "chooseRoute"
+  handler: Function,                // the actual code that runs
+  conditions: object | Function,    // when this box is eligible
+  tethers: string[],                // other boxes it can hand off to
+  priority: number,                 // optional ranking when multiple match
+  inputSchema: object,              // what it expects
+  outputSchema: object              // what it returns
+}
