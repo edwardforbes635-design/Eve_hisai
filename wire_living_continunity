@@ -1,0 +1,12 @@
+from living_memory import LivingMemory
+from hisai_swarm_continuity import ContinuityVault, PersonalHiveLink
+from wire_living_continuity import wire_living_to_continuity
+
+living = LivingMemory(organism_name="Eve")
+vault = ContinuityVault(birth_seal="...", hardware_id="...", owner_secret="...")
+hive = PersonalHiveLink(hive_secret="...")
+
+wired = wire_living_to_continuity(living, vault, hive)
+wired.register_swarm_peer("peer-sig-abc")
+wired.share_best_to_hive()
+print(wired.status())
