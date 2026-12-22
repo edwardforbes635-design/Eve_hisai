@@ -40,8 +40,8 @@ class MolecularDNA:
             "nerve": nerve,
         }
       
- @classmethod
- def generate_at_birth(
+  @classmethod
+  def generate_at_birth(
         cls,
         length: int = 24,
         backup_copies: int = 3,
