@@ -29,6 +29,17 @@ class MolecularDNA:
     primary_fiber: List[str]
     backup_fibers: List[List[str]]
     birth_seal: str
+        def compose_gemini_dna_context(self, posture_payload: dict, nerve: dict) -> dict:
+        """Bundles the uncut DNA signature, posture, and raw-nerve state for the bridge."""
+        strand = getattr(self, "primary_fiber", None) or getattr(self, "strand", [])
+        return {
+            "birth_seal": getattr(self, "birth_seal", None),
+            "dna_length": len(strand),
+            "strand_preview": strand[:12],
+            "posture": posture_payload,
+            "nerve": nerve,
+        }
+          
 
     @classmethod
     def generate_at_birth(
