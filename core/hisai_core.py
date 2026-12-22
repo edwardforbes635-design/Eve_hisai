@@ -336,11 +336,7 @@ class HISAICore:
                 "composure": traits["posture_composure"],
                 "directness": traits["posture_directness"],
                 "conveyed_tone": posture_tone,
-            },
-          }
-      {
-"gemini_ai_bridge": self.dna.compose_gemini_dna_context(posture_payload, nerve)},
-}
-{
+             },
+             "gemini_ai_bridge": self.dna.compose_gemini_dna_context(posture_payload, nerve)},
 
 
