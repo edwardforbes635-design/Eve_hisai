@@ -41,8 +41,8 @@ class MolecularDNA:
         }
           
 
-    @classmethod
-    def generate_at_birth(
+ @classmethod
+ def generate_at_birth(
         cls,
         length: int = 24,
         backup_copies: int = 3,
@@ -316,6 +316,13 @@ class HISAICore:
             posture_stance = "grounded_inventive"
             posture_tone = "open, composed, inventive"
 
+                posture_payload = {
+            "stance": posture_stance,
+            "composure": traits["posture_composure"],
+            "directness": traits["posture_directness"],
+            "conveyed_tone": posture_tone,
+        }
+
         return {
             "cadence": self.OPENING_CADENCE,
             "node": self.name,
@@ -342,12 +349,8 @@ class HISAICore:
                 "notes": mismatch_notes,
             },
             "raw_nerve_equilibrium": nerve,
-            "posture": {
-                "stance": posture_stance,
-                "composure": traits["posture_composure"],
-                "directness": traits["posture_directness"],
-                "conveyed_tone": posture_tone,
-             },
-             "gemini_ai_bridge": self.dna.compose_gemini_dna_context(posture_payload, nerve)},
-
+            "posture": posture_payload,
+            "gemini_ai_bridge": self.dna.compose_gemini_dna_context(posture_payload, nerve),
+        }
+      
 
