@@ -1,4 +1,4 @@
-4"""
+"""
 HISAI — Three-Way Box Entry
 Single front door. Every action picks a sealed box.
 No wrong turns in the middle of an action.
@@ -8,35 +8,7 @@ Ways:
   cycle  — idle dream + light contemplation + thresholds
   direct — explicit subsystem calls (dna, vault, hive, memory, state, outward)
 """
-// Inside the POST /api/hisai_gateway handler, after parsing payload:
-const command = payload.message || payload.command || payload.text || '';
 
-if (command.trim().toUpperCase().startsWith('IMPLEMENT:')) {
-  const request = command.slice(10).trim();
-  // Simple safe box: log the request and append a stub fiber
-  // (replace this with real file-write or LLM call later)
-  strand.tick += 1;
-  strand.fibers.push({
-    tick: strand.tick,
-    command: 'IMPLEMENT: ' + request,
-    posture: 'constructive',
-    nerve: 'focused',
-    timestamp: new Date().toISOString(),
-    type: 'code-change-request'
-  });
-  if (strand.fibers.length > 20) strand.fibers.shift();
-
-  res.writeHead(200, { 'Content-Type': 'application/json' });
-  res.end(JSON.stringify({
-    status: 'ok',
-    tick: strand.tick,
-    telemetry: { postureStance: 'constructive', rawNerveState: 'focused', humility: 0.75, conflict: 0.1, readPauseSec: 1.5 },
-    brief: `Implementation request received: "${request.slice(0, 60)}". Fiber recorded. (Full auto-apply not yet wired.)`,
-    fibersCount: strand.fibers.length,
-    error: null
-  }, null, 2));
-  return;
-}
 from typing import Dict, Any, Optional, List
 import os
 import sys
