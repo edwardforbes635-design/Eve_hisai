@@ -1,7 +1,6 @@
 """
 HISAI — Unified Organism Runner & Persistence Layer (core/hisai_main.py)
 """
-from __init__ import app,__all__ = ("app")
 from dataclasses import asdict
 from pathlib import Path
 from typing import Dict, List, Optional
@@ -122,7 +121,6 @@ class HISAIOrganism:
             org.mind.genes[gid] = StenoGene(**gdata)
         return org
 
-
 if __name__ == "__main__":
     hisai = HISAIOrganism(
         hardware_id="LOCAL-CREATOR-RIG",
@@ -134,6 +132,7 @@ if __name__ == "__main__":
         active_path="physics",
         surrounding_signals=[{"kind": "opportunity", "detail": "Adjacent diamagnetic cooling loop available"}],
         evidence_certainty=0.55,
-        enforce_reading_pause=False, hisai.save_state()
-        print(jasonify)(out,indent=2))
-      
+        enforce_reading_pause=False,
+    )
+    hisai.save_state()
+    print(out)
