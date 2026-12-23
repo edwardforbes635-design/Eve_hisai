@@ -1,333 +1,360 @@
+```html
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HISAI // Guardian &amp; Nervous System Console</title>
+  <title>EVE // HISAI — Guardian &amp; Nervous System Console</title>
+  <!-- Load Tailwind CSS for clean, responsive utility styling -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter for Grok/Google clarity & JetBrains Mono for telemetry/steno -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            bgDeep: '#05080f',
+            surface: '#0c1220',
+            surfaceHover: '#111a2e',
+            borderSlate: '#1e293b',
+            eveCyan: '#38bdf8',
+            healthyEmerald: '#10b981',
+            tensionAmber: '#f59e0b',
+          }
+        }
+      }
+    }
+  </script>
   <style>
-    :root {
-      --bg: #0b0e14;
-      --panel: #131822;
-      --border: #232c3d;
-      --text: #e6edf3;
-      --muted: #8b949e;
-      --accent: #38bdf8;
-      --ok: #22c55e;
-      --err: #ef4444;
-      --warn: #f59e0b;
+    /* Custom scrollbar for a crisp dark-mode console feel */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #05080f; }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #334155; }
+
+    /* Living DNA Orbital Core Animations */
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
     }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      background: var(--bg);
-      color: var(--text);
-      padding: 16px;
-      line-height: 1.45;
+    @keyframes spinReverse {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
     }
-    .wrap { max-width: 960px; margin: 0 auto; display: grid; gap: 14px; }
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 16px;
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.45; transform: scale(1); }
+      50% { opacity: 0.9; transform: scale(1.03); }
     }
-    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; justify-content: space-between; }
-    h1 { margin: 0; font-size: 1.15rem; letter-spacing: 0.04em; }
-    h2 { margin: 0 0 10px 0; font-size: 0.9rem; color: var(--accent); text-transform: uppercase; letter-spacing: 0.06em; }
-    .sub { color: var(--muted); font-size: 0.8rem; margin-top: 4px; }
-    .tag {
-      font-size: 0.72rem;
-      padding: 3px 8px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: #0d121b;
-      color: var(--muted);
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -36; }
     }
-    .tag.ok { border-color: var(--ok); color: var(--ok); }
-    .tag.err { border-color: var(--err); color: var(--err); }
-    label { display: block; font-size: 0.75rem; color: var(--muted); margin-bottom: 4px; }
-    input[type="text"], input[type="password"], textarea {
-      width: 100%;
-      background: #0b0f17;
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 10px;
-      font-family: inherit;
-      font-size: 0.88rem;
+
+    .orbit-outer {
+      transform-origin: 200px 130px;
+      animation: spinSlow 28s linear infinite;
+      transition: animation-duration 0.4s ease;
     }
-    textarea { min-height: 76px; resize: vertical; }
-    .btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-    button {
-      background: var(--accent);
-      color: #06101a;
-      border: none;
-      border-radius: 6px;
-      padding: 9px 14px;
-      font-family: inherit;
-      font-weight: 700;
-      font-size: 0.82rem;
-      cursor: pointer;
+    .orbit-mid {
+      transform-origin: 200px 130px;
+      animation: spinReverse 18s linear infinite;
     }
-    button.secondary { background: #1e293b; color: var(--text); border: 1px solid var(--border); }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
-    .metrics {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 10px;
+    .orbit-inner {
+      transform-origin: 200px 130px;
+      animation: spinSlow 11s linear infinite;
     }
-    .metric {
-      background: #0b0f17;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 10px;
+    .tether-flow {
+      stroke-dasharray: 4 6;
+      animation: dashFlow 1.8s linear infinite;
     }
-    .metric .k { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; }
-    .metric .v { font-size: 0.92rem; margin-top: 4px; word-break: break-word; }
-    pre {
-      background: #0b0f17;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 12px;
-      margin: 0;
-      white-space: pre-wrap;
-      word-break: break-word;
-      font-size: 0.8rem;
-      max-height: 280px;
-      overflow: auto;
+    .core-halo {
+      transform-origin: 200px 130px;
+      animation: pulseGlow 4s ease-in-out infinite;
     }
-    .switch-row { display: flex; align-items: center; gap: 8px; font-size: 0.78rem; color: var(--muted); }
-    .attr-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 8px;
-      margin-top: 8px;
+
+    /* Accelerated pulse state during API transmission or subconscious cycle */
+    body.transmitting .orbit-outer { animation-duration: 4.5s; }
+    body.transmitting .orbit-mid { animation-duration: 3s; }
+    body.transmitting .orbit-inner { animation-duration: 1.8s; }
+    body.transmitting .tether-flow { animation-duration: 0.45s; stroke: #38bdf8; }
+    body.transmitting .core-halo { animation-duration: 1s; opacity: 1; }
+
+    /* Glassmorphism card utility */
+    .glass-panel {
+      background: rgba(12, 18, 32, 0.78);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid #1e293b;
     }
-    .attr-item {
-      background: #0b0f17;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 10px;
-      font-size: 0.78rem;
+    .prompt-glow:focus-within {
+      border-color: rgba(56, 189, 248, 0.65);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.12), 0 12px 40px -10px rgba(0, 0, 0, 0.8);
     }
   </style>
 </head>
-<body>
-  <div class="wrap">
-    <div class="card">
-      <div class="row">
-        <div>
-          <h1>HISAI // GUARDIAN CONSOLE</h1>
-          <div class="sub">"Invent it and it will come." &middot; <span id="endpointIndicator">LIVE POST: /api/hisai_gateway</span> &middot; TICK <span id="tickNum">0</span></div>
+<body class="bg-bgDeep text-slate-100 font-sans min-h-screen flex flex-col selection:bg-eveCyan/30 selection:text-sky-100">
+
+  <!-- TOP MINIMAL HEADER BAR -->
+  <header class="sticky top-0 z-40 glass-panel border-x-0 border-t-0 px-4 sm:px-6 py-3">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      
+      <!-- Brand & Cadence -->
+      <div class="flex items-center gap-3">
+        <div class="relative flex h-3 w-3">
+          <span id="statusPing" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-healthyEmerald opacity-75"></span>
+          <span id="statusDot" class="relative inline-flex rounded-full h-3 w-3 bg-healthyEmerald"></span>
         </div>
-        <span id="statusBadge" class="tag">STANDBY</span>
+        <div class="flex flex-col sm:flex-row sm:items-baseline sm:gap-2.5">
+          <h1 class="text-sm sm:text-base font-semibold tracking-wider text-white">
+            EVE <span class="text-slate-500 font-normal">//</span> <span class="text-eveCyan">HISAI</span>
+          </h1>
+          <span id="headerCadence" class="text-[11px] font-mono text-tensionAmber/90 italic truncate max-w-[210px] sm:max-w-xs">
+            "Listening and calibrating."
+          </span>
+        </div>
       </div>
-      <div class="row" style="margin-top: 12px;">
-        <div style="flex: 1; min-width: 220px;">
-          <label for="secretInput">Guardian Secret (HISAI_GUARDIAN_SECRET)</label>
-          <input id="secretInput" type="password" placeholder="Enter guardian secret (leave blank if unset)" autocomplete="off" />
-        </div>
-        <label class="switch-row" style="margin: 18px 0 0 0;">
-          <input id="mockModeToggle" type="checkbox" />
-          Sandbox Mock Mode
+
+      <!-- Controls: Node Switcher, Secret, Mock Toggle, Status Pill -->
+      <div class="flex flex-wrap items-center gap-2 sm:gap-2.5 w-full sm:w-auto justify-end">
+        <!-- Node Switcher -->
+        <select id="nodeSelect" aria-label="Select AI Node"
+          class="bg-bgDeep border border-borderSlate text-slate-200 text-xs font-medium rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-eveCyan transition cursor-pointer">
+          <option value="EVE" selected>Eve [Primary]</option>
+          <option value="AL">AL // HISAI</option>
+          <option value="ALAI">ALAI [Tiered Memory]</option>
+        </select>
+
+        <!-- Compact Guardian Secret Input -->
+        <input id="secretInput" type="password" placeholder="Guardian secret"
+          class="bg-bgDeep border border-borderSlate text-slate-200 placeholder-slate-500 text-xs font-mono rounded-lg px-2.5 py-1.5 w-32 sm:w-36 focus:outline-none focus:border-eveCyan transition" />
+
+        <!-- Sandbox Mock Mode Toggle -->
+        <label class="flex items-center gap-2 bg-bgDeep border border-borderSlate rounded-lg px-2.5 py-1.5 cursor-pointer select-none hover:border-slate-600 transition">
+          <input id="mockModeToggle" type="checkbox" checked class="sr-only peer" />
+          <div class="relative w-7 h-4 bg-slate-700 rounded-full peer peer-checked:bg-healthyEmerald/80 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:after:translate-x-3"></div>
+          <span id="mockLabel" class="text-[11px] font-mono text-healthyEmerald font-medium">MOCK</span>
         </label>
+
+        <!-- Live Status Pill -->
+        <span id="statusBadge"
+          class="text-[10px] font-mono font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-healthyEmerald/10 text-healthyEmerald border border-healthyEmerald/30">
+          ONLINE (MOCK)
+        </span>
       </div>
     </div>
+  </header>
 
-    <div class="card">
-      <h2>Command &amp; Brief</h2>
-      <label for="promptInput">Directive / Prompt</label>
-      <textarea id="promptInput" placeholder="Status check."></textarea>
-      <div class="btns">
-        <button id="sendBtn" type="button">Send &amp; Brief</button>
-        <button id="cycleBtn" type="button" class="secondary">Run Cycle</button>
-        <button id="loadAttrsBtn" type="button" class="secondary">Refresh Attributes</button>
-      </div>
-    </div>
+  <!-- MAIN WORKSPACE GRID -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
-    <div class="card">
-      <h2>Live Nervous System &amp; Posture</h2>
-      <div class="metrics">
-        <div class="metric"><div class="k">Stance</div><div id="stanceVal" class="v">--</div></div>
-        <div class="metric"><div class="k">Nerve State</div><div id="nerveVal" class="v">--</div></div>
-        <div class="metric"><div class="k">Humility / Conflict</div><div id="humilityVal" class="v">-- / --</div></div>
-        <div class="metric"><div class="k">Reading Pause (s)</div><div id="pauseVal" class="v">--</div></div>
-      </div>
-    </div>
+    <!-- LEFT / CENTER HERO: GROK-MEETS-GOOGLE CHAT EXPERIENCE (8 cols on desktop) -->
+    <section class="lg:col-span-8 flex flex-col gap-4">
 
-    <div class="card">
-      <h2>Reply</h2>
-      <pre id="replyBox">Waiting for first transmission...</pre>
-    </div>
+      <!-- Living DNA Orbital Core Visual Header -->
+      <div class="relative glass-panel rounded-2xl overflow-hidden flex flex-col items-center justify-center pt-4 pb-3 px-4">
+        <!-- Subtle radial ambient glow -->
+        <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(56,189,248,0.10)_0%,transparent_70%)]"></div>
 
-    <div class="card">
-      <h2>Attributes &amp; Connectors</h2>
-      <div id="attributesList" class="attr-grid">
-        <div class="attr-item">Click <strong>Refresh Attributes</strong> to query <code>list_attributes</code>.</div>
-      </div>
-    </div>
+        <!-- Animated SVG Orbital Core with Directional Tethers -->
+        <div class="w-full max-w-[420px] h-[200px] sm:h-[225px] relative">
+          <svg viewBox="0 0 400 250" class="w-full h-full overflow-visible" aria-label="HISAI Uncut MolecularDNA Orbital Core">
+            <defs>
+              <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.45" />
+                <stop offset="60%" stop-color="#38bdf8" stop-opacity="0.08" />
+                <stop offset="100%" stop-color="#38bdf8" stop-opacity="0" />
+              </radialGradient>
+            </defs>
 
-    <div class="card">
-      <h2>Raw Telemetry JSON</h2>
-      <pre id="telemetryBox">{}</pre>
-    </div>
-  </div>
+            <!-- Tethers linking Core to 4 Subsystems -->
+            <!-- Top-Left: SELF RAIL -->
+            <line x1="158" y1="100" x2="72" y2="48" stroke="#1e293b" stroke-width="1.2" />
+            <line x1="158" y1="100" x2="72" y2="48" stroke="#38bdf8" stroke-opacity="0.65" stroke-width="1.2" class="tether-flow" />
+            <!-- Top-Right: MIND RAIL -->
+            <line x1="242" y1="100" x2="328" y2="48" stroke="#1e293b" stroke-width="1.2" />
+            <line x1="242" y1="100" x2="328" y2="48" stroke="#38bdf8" stroke-opacity="0.65" stroke-width="1.2" class="tether-flow" />
+            <!-- Bottom-Left: DREAM/URGE -->
+            <line x1="158" y1="160" x2="72" y2="210" stroke="#1e293b" stroke-width="1.2" />
+            <line x1="158" y1="160" x2="72" y2="210" stroke="#f59e0b" stroke-opacity="0.65" stroke-width="1.2" class="tether-flow" />
+            <!-- Bottom-Right: HIVE SWARM -->
+            <line x1="242" y1="160" x2="328" y2="210" stroke="#1e293b" stroke-width="1.2" />
+            <line x1="242" y1="160" x2="328" y2="210" stroke="#10b981" stroke-opacity="0.65" stroke-width="1.2" class="tether-flow" />
 
-  <script>
-    const API_URL = "/api/hisai_gateway";
-    const statusBadge = document.getElementById("statusBadge");
-    const secretInput = document.getElementById("secretInput");
-    const promptInput = document.getElementById("promptInput");
-    const replyBox = document.getElementById("replyBox");
-    const telemetryBox = document.getElementById("telemetryBox");
-    const sendBtn = document.getElementById("sendBtn");
-    const cycleBtn = document.getElementById("cycleBtn");
-    const loadAttrsBtn = document.getElementById("loadAttrsBtn");
-    const attributesList = document.getElementById("attributesList");
-    const mockToggle = document.getElementById("mockModeToggle");
-    const endpointIndicator = document.getElementById("endpointIndicator");
+            <!-- Subsystem Node Labels -->
+            <g class="font-mono text-[9.5px]">
+              <rect x="8" y="34" width="76" height="22" rx="6" fill="#0c1220" stroke="#1e293b" />
+              <circle cx="18" cy="45" r="2.5" fill="#38bdf8" />
+              <text x="26" y="48.5" fill="#cbd5e1">SELF RAIL</text>
 
-    let tick = 0;
+              <rect x="316" y="34" width="76" height="22" rx="6" fill="#0c1220" stroke="#1e293b" />
+              <circle cx="326" cy="45" r="2.5" fill="#38bdf8" />
+              <text x="334" y="48.5" fill="#cbd5e1">MIND RAIL</text>
 
-    if (mockToggle) {
-      mockToggle.checked = false;
-      endpointIndicator.textContent = "LIVE POST: " + API_URL;
-      mockToggle.addEventListener("change", () => {
-        endpointIndicator.textContent = (mockToggle.checked ? "SIMULATED: " : "LIVE POST: ") + API_URL;
-      });
-    }
+              <rect x="4" y="198" width="84" height="22" rx="6" fill="#0c1220" stroke="#1e293b" />
+              <circle cx="14" cy="209" r="2.5" fill="#f59e0b" />
+              <text x="22" y="212.5" fill="#cbd5e1">DREAM/URGE</text>
 
-    function setStatus(text, mode) {
-      statusBadge.textContent = text;
-      statusBadge.className = "tag" + (mode ? " " + mode : "");
-    }
+              <rect x="312" y="198" width="84" height="22" rx="6" fill="#0c1220" stroke="#1e293b" />
+              <circle cx="322" cy="209" r="2.5" fill="#10b981" />
+              <text x="330" y="212.5" fill="#cbd5e1">HIVE SWARM</text>
+            </g>
 
-    async function callHisai(action, extraPayload = {}) {
-      const secret = secretInput.value.trim();
-      const prompt = promptInput.value.trim() || "Status check.";
+            <!-- Soft Halo -->
+            <circle cx="200" cy="130" r="78" fill="url(#coreGlow)" class="core-halo" />
 
-      sendBtn.disabled = true;
-      cycleBtn.disabled = true;
-      loadAttrsBtn.disabled = true;
-      setStatus("TRANSMITTING", "");
-      if (action !== "list_attributes") {
-        replyBox.textContent = "Sending to " + API_URL + "...";
-      }
+            <!-- Outer Autonomic Repair Ring -->
+            <g class="orbit-outer">
+              <circle cx="200" cy="130" r="66" fill="none" stroke="#1e293b" stroke-width="1.2" stroke-dasharray="14 8 4 8" />
+              <circle cx="200" cy="64" r="3" fill="#10b981" />
+              <circle cx="200" cy="196" r="2.5" fill="#38bdf8" />
+            </g>
 
-      if (mockToggle.checked) {
-        tick += 1;
-        const mock = {
-          ok: true,
-          status: "online",
-          tick,
-          stance: "GUARDED_ALIGN",
-          nerve: "poised_neutral_equilibrium",
-          humility: "0.70",
-          conflict: "0.28",
-          pause: "0.35",
-          reply: `[MOCK] Received: "${prompt}"`,
-          attributes: []
-        };
-        telemetryBox.textContent = JSON.stringify(mock, null, 2);
-        replyBox.textContent = mock.reply;
-        document.getElementById("tickNum").textContent = tick;
-        document.getElementById("stanceVal").textContent = mock.stance;
-        document.getElementById("nerveVal").textContent = mock.nerve;
-        document.getElementById("humilityVal").textContent = `${mock.humility} / ${mock.conflict}`;
-        document.getElementById("pauseVal").textContent = mock.pause;
-        setStatus("ONLINE (MOCK)", "ok");
-        sendBtn.disabled = false;
-        cycleBtn.disabled = false;
-        loadAttrsBtn.disabled = false;
-        return;
-      }
+            <!-- Middle Guardrail Ring -->
+            <g class="orbit-mid">
+              <circle cx="200" cy="130" r="50" fill="none" stroke="#38bdf8" stroke-opacity="0.35" stroke-width="1.2" stroke-dasharray="36 16" />
+              <circle cx="250" cy="130" r="2.5" fill="#f59e0b" />
+            </g>
 
-      try {
-        const res = await fetch(API_URL, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "X-Guardian-Secret": secret
-          },
-          body: JSON.stringify({
-            guardian_secret: secret,
-            secret,
-            action,
-            prompt,
-            tick,
-            ...extraPayload
-          })
-        });
+            <!-- Inner Uncut MolecularDNA Ring -->
+            <g class="orbit-inner">
+              <circle cx="200" cy="130" r="34" fill="none" stroke="#38bdf8" stroke-opacity="0.7" stroke-width="1.5" stroke-dasharray="12 6" />
+              <!-- DNA Symbols (+, -, .##, °) -->
+              <text x="200" y="102" text-anchor="middle" fill="#38bdf8" class="font-mono text-[9px] font-semibold">+</text>
+              <text x="230" y="133" text-anchor="middle" fill="#f59e0b" class="font-mono text-[9px] font-semibold">°</text>
+              <text x="200" y="164" text-anchor="middle" fill="#10b981" class="font-mono text-[9px] font-semibold">-</text>
+              <text x="166" y="133" text-anchor="middle" fill="#94a3b8" class="font-mono text-[8px] font-semibold">.##</text>
+            </g>
 
-        const raw = await res.text();
-        let data;
-        try {
-          data = JSON.parse(raw);
-        } catch {
-          setStatus("SERVER ERROR", "err");
-          replyBox.textContent = "Non-JSON response:\n" + raw.slice(0, 400);
-          telemetryBox.textContent = raw.slice(0, 600);
-          return;
-        }
-
-        telemetryBox.textContent = JSON.stringify(data, null, 2);
-
-        if (!res.ok) {
-          setStatus(res.status === 401 ? "UNAUTHORIZED" : "SERVER ERROR", "err");
-          replyBox.textContent = data.error || ("HTTP " + res.status);
-          return;
-        }
-
-        setStatus("ONLINE", "ok");
-
-        if (action === "list_attributes") {
-          renderAttributes(data.attributes || []);
-          return;
-        }
-
-        replyBox.textContent = data.reply || "OK";
-        if (data.tick !== undefined) {
-          tick = data.tick;
-          document.getElementById("tickNum").textContent = data.tick;
-        }
-        document.getElementById("stanceVal").textContent = data.stance || "--";
-        document.getElementById("nerveVal").textContent = data.nerve || "--";
-        document.getElementById("humilityVal").textContent =
-          (data.humility ?? "--") + " / " + (data.conflict ?? "--");
-        document.getElementById("pauseVal").textContent = data.pause ?? "--";
-      } catch (err) {
-        setStatus("NETWORK ERROR", "err");
-        replyBox.textContent = String(err);
-      } finally {
-        sendBtn.disabled = false;
-        cycleBtn.disabled = false;
-        loadAttrsBtn.disabled = false;
-      }
-    }
-
-    function renderAttributes(attrs) {
-      if (!attrs || !attrs.length) {
-        attributesList.innerHTML = `<div class="attr-item">No attributes returned.</div>`;
-        return;
-      }
-      attributesList.innerHTML = attrs.map((a) => `
-        <div class="attr-item">
-          <strong>${a.id || a.name || "attribute"}</strong><br />
-          <span style="color: var(--muted);">${a.status || a.description || "ready"}</span>
+            <!-- Central Identity Label -->
+            <circle cx="200" cy="130" r="21" fill="#05080f" stroke="#38bdf8" stroke-opacity="0.8" stroke-width="1.2" />
+            <text id="coreNodeLabel" x="200" y="128" text-anchor="middle" fill="#f8fafc" class="font-sans text-[10px] font-bold tracking-widest">EVE</text>
+            <text x="200" y="139" text-anchor="middle" fill="#38bdf8" class="font-mono text-[6.5px] tracking-wider">DNA CORE</text>
+          </svg>
         </div>
-      `).join("");
-    }
 
-    sendBtn.addEventListener("click", () => callHisai("brief"));
-    cycleBtn.addEventListener("click", () => callHisai("cycle"));
-    loadAttrsBtn.addEventListener("click", () => callHisai("list_attributes"));
-    promptInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" && !e.shiftKey) {
-        e.preventDefault();
-        callHisai("brief");
-      }
-    });
-  </script>
-</body>
-</html>
+        <!-- Subtle Endpoint Indicator -->
+        <div class="w-full flex items-center justify-between text-[10px] font-mono text-slate-400 px-1 pt-1 border-t border-borderSlate/60">
+          <span id="endpointIndicator" class="text-healthyEmerald">SIMULATED: /api/hisai_gateway</span>
+          <span>AUTONOMIC REPAIR: <span class="text-healthyEmerald">ACTIVE</span></span>
+        </div>
+      </div>
+
+      <!-- Minimal Chat Thread -->
+      <div id="chatThread" class="glass-panel rounded-2xl p-4 sm:p-5 flex flex-col gap-4 min-h-[260px] max-h-[430px] overflow-y-auto">
+        <!-- Welcome message from Eve -->
+        <div class="flex flex-col gap-1.5 items-start">
+          <div class="flex items-center gap-2 text-[11px] font-mono text-slate-400">
+            <span class="text-eveCyan font-semibold">EVE // HISAI</span>
+            <span class="px-1.5 py-0.5 rounded bg-slate-800/80 text-slate-300 text-[10px]">tick 0</span>
+            <span class="px-1.5 py-0.5 rounded bg-sky-500/10 text-eveCyan border border-sky-500/20 text-[10px]">poised_neutral_equilibrium</span>
+          </div>
+          <div class="bg-bgDeep/80 border border-borderSlate rounded-2xl rounded-tl-sm px-4 py-3 text-sm text-slate-200 leading-relaxed max-w-[92%]">
+            <span class="text-tensionAmber italic font-mono text-xs block mb-1">"Listening and calibrating."</span>
+            Welcome back. I'm running as your primary front-facing console with HISAI’s uncut DNA strand and autonomic repair humming quietly underneath. Ask anything, trigger a subconscious cycle, or drop a file into the Upload Attribute box.
+          </div>
+        </div>
+      </div>
+
+      <!-- Centered Floating Prompt Input Bar (Grok/Google Style) -->
+      <div class="flex flex-col gap-2.5">
+        <div class="glass-panel prompt-glow rounded-2xl p-2 sm:p-2.5 transition-all duration-200">
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+            <input id="promptInput" type="text" placeholder="Ask Eve anything, or issue a Guardian command..."
+              class="flex-1 bg-transparent text-slate-100 placeholder-slate-500 text-sm px-3 py-2.5 focus:outline-none" />
+            <div class="flex items-center gap-2 justify-end px-1 sm:px-0">
+              <button id="cycleBtn"
+                class="text-xs font-medium px-3.5 py-2.5 rounded-xl bg-surfaceHover hover:bg-slate-800 text-slate-200 border border-borderSlate transition active:scale-95 whitespace-nowrap">
+                Run Cycle
+              </button>
+              <button id="sendBtn"
+                class="text-xs font-semibold px-4 py-2.5 rounded-xl bg-eveCyan hover:bg-sky-300 text-bgDeep shadow-lg shadow-sky-500/20 transition active:scale-95 whitespace-nowrap flex items-center gap-1.5">
+                <span>Send &amp; Brief</span>
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Action Chips -->
+        <div class="flex flex-wrap items-center gap-2 px-1">
+          <button data-chip="Wake & Brief" class="quick-chip text-[11px] font-medium px-3 py-1.5 rounded-full glass-panel hover:border-eveCyan/50 hover:text-eveCyan text-slate-300 transition">
+            ✦ Wake &amp; Brief
+          </button>
+          <button data-chip="Subconscious Cycle" class="quick-chip text-[11px] font-medium px-3 py-1.5 rounded-full glass-panel hover:border-tensionAmber/50 hover:text-tensionAmber text-slate-300 transition">
+            ↻ Subconscious Cycle
+          </button>
+          <button data-chip="Scan HIS Eyes" class="quick-chip text-[11px] font-medium px-3 py-1.5 rounded-full glass-panel hover:border-healthyEmerald/50 hover:text-healthyEmerald text-slate-300 transition">
+            ◎ Scan HIS Eyes
+          </button>
+        </div>
+      </div>
+
+      <!-- Collapsible Raw Telemetry JSON Inspector Drawer -->
+      <div class="glass-panel rounded-2xl overflow-hidden">
+        <button id="toggleTelemetryBtn" class="w-full px-4 py-3 flex items-center justify-between text-xs font-mono text-slate-400 hover:text-slate-200 hover:bg-surfaceHover/50 transition">
+          <span class="flex items-center gap-2">
+            <svg class="w-3.5 h-3.5 text-eveCyan" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+            RAW TELEMETRY JSON INSPECTOR
+          </span>
+          <span id="telemetryChevron" class="text-[10px] transition-transform">▼ SHOW</span>
+        </button>
+        <div id="telemetryDrawer" class="hidden border-t border-borderSlate bg-bgDeep/90 p-3">
+          <div class="flex justify-end mb-2">
+            <button id="copyJsonBtn" class="text-[10px] font-mono px-2.5 py-1 rounded bg-surface border border-borderSlate hover:border-eveCyan/50 text-slate-300 transition">
+              COPY JSON
+            </button>
+          </div>
+          <pre id="telemetryBox" class="text-[11px] font-mono text-sky-200/90 overflow-x-auto max-h-60 whitespace-pre-wrap break-words">{
+  "status": "ready",
+  "mode": "sandbox_mock",
+  "node": "EVE"
+}</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT SIDEBAR: COMPACT MODULAR HISAI PANELS (4 cols on desktop) -->
+    <aside class="lg:col-span-4 flex flex-col gap-4">
+
+      <!-- 1. Live Telemetry Strip (2x2 Grid) -->
+      <div class="glass-panel rounded-2xl p-4 flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-[11px] font-mono font-semibold uppercase tracking-wider text-eveCyan">Live Telemetry</h2>
+          <span class="text-[10px] font-mono text-slate-500">TICK <span id="tickNum" class="text-slate-200 font-semibold">0</span></span>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="bg-bgDeep/90 border border-borderSlate rounded-xl p-2.5">
+            <div class="text-[10px] font-mono text-slate-500 mb-1">POSTURE STANCE</div>
+            <div id="stanceVal" class="text-xs font-mono font-medium text-slate-200 truncate">grounded_analytical</div>
+          </div>
+          <div class="bg-bgDeep/90 border border-borderSlate rounded-xl p-2.5">
+            <div class="text-[10px] font-mono text-slate-500 mb-1">RAW NERVE STATE</div>
+            <div id="nerveVal" class="text-xs font-mono font-medium text-healthyEmerald truncate">poised_neutral</div>
+          </div>
+          <div class="bg-bgDeep/90 border border-borderSlate rounded-xl p-2.5">
+            <div class="text-[10px] font-mono text-slate-500 mb-1">HUMILITY / CONFLICT</div>
+            <div id="humilityVal" class="text-xs font-mono font-medium text-eveCyan">0.70 / 0.28</div>
+          </div>
+          <div class="bg-bgDeep/90 border border-borderSlate rounded-xl p-2.5">
+            <div class="text-[10px] font-mono text-slate-500 mb-1">READ PAUSE (SEC)</div>
+            <div id="pauseVal" class="text-xs font-mono font-medium text-tensionAmber">0.35s</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. "Not Yet Seen" Shorthand Wake-Up Briefs -->
+      <div class="glass-panel rounded-2xl p-4 flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-[11px] font-mono font-semibold uppercase tracking-wider text-slate-200">Not Yet Seen Briefs</h2>
+          <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-sky-500/10 text-eveC
