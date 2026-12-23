@@ -177,7 +177,7 @@ class handler(BaseHTTPRequestHandler):
                     body.get("payload") or {},
                 )
                 self._send_json(200 if result.get("ok") else 400, result)
-                return
+            return
                 
             history = body.get("history") if isinstance(body.get("history"), list) else None
             evidence_certainty = float(body.get("evidence_certainty", 0.65))
