@@ -6,7 +6,6 @@ import traceback
 from typing import Any, Dict, List, Optional
 import urllib.error
 import urllib.request
-from core.attributes import list_attributes, run_attribute
 
 # Ensure repo root and core/ are importable on Vercel
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -167,6 +166,19 @@ class handler(BaseHTTPRequestHandler):
             hardware_id = os.environ.get("HISAI_HARDWARE_ID", "VERCEL-HISAI-PRIMARY")
             prompt = str(body.get("prompt", "Status check.")).strip() or "Status check."
             action = str(body.get("action", "brief")).strip() or "brief"
+                        if action == "list_attributes":
+                self._send_json(200, {"ok": True, "attributes": list_attributes()})
+                return
+
+            if action == "run_attribute":
+                result = run_attribute(
+                    body.get("attr_id", ""),
+                    body.get("attr_action", ""),
+                    body.get("payload") or {},
+                )
+                self._send_json(200 if result.get("ok") else 400, result)
+                return
+                
             history = body.get("history") if isinstance(body.get("history"), list) else None
             evidence_certainty = float(body.get("evidence_certainty", 0.65))
             conversational_friction = float(body.get("conversational_friction", 0.0))
