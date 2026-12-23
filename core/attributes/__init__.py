@@ -1,5 +1,3 @@
-list_attributes()
-run_attribute()
 import os
 import json
 import urllib.request
