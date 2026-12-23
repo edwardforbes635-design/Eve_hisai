@@ -13,7 +13,7 @@ CORE_DIR = os.path.join(ROOT_DIR, "core")
 for _path in (ROOT_DIR, CORE_DIR):
     if _path not in sys.path:
         sys.path.insert(0, _path)
-
+from core.attributes import list_attributes, run_attribute
 DEFAULT_MODEL = os.environ.get("GEMINI_MODEL", "gemini-4-hydrogen").strip()
 AI_NAME = os.environ.get("HISAI_NODE_NAME", "AL").strip() or "AL"
 SYSTEM_NAME = "HISAI"
