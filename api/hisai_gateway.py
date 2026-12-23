@@ -166,9 +166,9 @@ class handler(BaseHTTPRequestHandler):
             hardware_id = os.environ.get("HISAI_HARDWARE_ID", "VERCEL-HISAI-PRIMARY")
             prompt = str(body.get("prompt", "Status check.")).strip() or "Status check."
             action = str(body.get("action", "brief")).strip() or "brief"
-                        if action == "list_attributes":
-                self._send_json(200, {"ok": True, "attributes": list_attributes()})
-                return
+            if action == "list_attributes":
+            self._send_json(200, {"ok": True, "attributes": list_attributes()})
+            return
 
             if action == "run_attribute":
                 result = run_attribute(
