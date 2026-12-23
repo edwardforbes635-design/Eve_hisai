@@ -6,6 +6,7 @@ import traceback
 from typing import Any, Dict, List, Optional
 import urllib.error
 import urllib.request
+from core.attributes import list_attributes, run_attribute
 
 # Ensure repo root and core/ are importable on Vercel
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
