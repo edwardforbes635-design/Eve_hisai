@@ -6,140 +6,170 @@
   <title>HISAI // Guardian &amp; Nervous System Console</title>
   <style>
     :root {
-      --bg: #070d18;
-      --card: #0e1626;
-      --border: #1e2c45;
+      --bg: #0b0e14;
+      --panel: #131822;
+      --border: #232c3d;
+      --text: #e6edf3;
+      --muted: #8b949e;
       --accent: #38bdf8;
-      --green: #10b981;
-      --amber: #f59e0b;
-      --red: #ef4444;
-      --text: #e2e8f0;
-      --muted: #94a3b8;
+      --ok: #22c55e;
+      --err: #ef4444;
+      --warn: #f59e0b;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing: border-box; }
     body {
+      margin: 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       background: var(--bg);
       color: var(--text);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       padding: 16px;
       line-height: 1.45;
     }
-    .wrap { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+    .wrap { max-width: 960px; margin: 0 auto; display: grid; gap: 14px; }
     .card {
-      background: var(--card);
+      background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
+      padding: 16px;
     }
-    .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
-    .cadence { color: var(--amber); font-style: italic; font-size: 0.9rem; }
-    .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    input[type="password"], input[type="text"] {
-      flex: 1;
-      min-width: 180px;
-      background: #0a1220;
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; justify-content: space-between; }
+    h1 { margin: 0; font-size: 1.15rem; letter-spacing: 0.04em; }
+    h2 { margin: 0 0 10px 0; font-size: 0.9rem; color: var(--accent); text-transform: uppercase; letter-spacing: 0.06em; }
+    .sub { color: var(--muted); font-size: 0.8rem; margin-top: 4px; }
+    .tag {
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #0d121b;
+      color: var(--muted);
+    }
+    .tag.ok { border-color: var(--ok); color: var(--ok); }
+    .tag.err { border-color: var(--err); color: var(--err); }
+    label { display: block; font-size: 0.75rem; color: var(--muted); margin-bottom: 4px; }
+    input[type="text"], input[type="password"], textarea {
+      width: 100%;
+      background: #0b0f17;
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 6px;
       padding: 10px;
       font-family: inherit;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
     }
+    textarea { min-height: 76px; resize: vertical; }
+    .btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
     button {
-      background: #0284c7;
-      color: #fff;
-      border: 1px solid #38bdf8;
+      background: var(--accent);
+      color: #06101a;
+      border: none;
       border-radius: 6px;
-      padding: 10px 14px;
+      padding: 9px 14px;
       font-family: inherit;
-      font-size: 0.85rem;
       font-weight: 700;
+      font-size: 0.82rem;
       cursor: pointer;
     }
-    button.secondary { background: #1e293b; border-color: #334155; }
+    button.secondary { background: #1e293b; color: var(--text); border: 1px solid var(--border); }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
-    .tag {
-      font-size: 0.72rem;
-      padding: 4px 10px;
-      border-radius: 4px;
-      background: #1e293b;
-      color: var(--muted);
-      letter-spacing: 0.06em;
-      font-weight: 700;
-      border: 1px solid #334155;
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
     }
-    .tag.ok { background: rgba(16,185,129,0.15); color: #34d399; border-color: rgba(16,185,129,0.4); }
-    .tag.err { background: rgba(239,68,68,0.15); color: #f87171; border-color: rgba(239,68,68,0.4); }
-    .tag.busy { background: rgba(56,189,248,0.15); color: #38bdf8; border-color: rgba(56,189,248,0.4); }
-    .card-title { color: var(--accent); font-size: 0.78rem; letter-spacing: 0.08em; font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .stat { background: #0a1220; border: 1px solid var(--border); border-radius: 6px; padding: 10px; }
-    .stat label { display: block; font-size: 0.65rem; color: var(--muted); margin-bottom: 4px; }
-    .stat div { font-size: 0.9rem; font-weight: 700; }
+    .metric {
+      background: #0b0f17;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px;
+    }
+    .metric .k { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; }
+    .metric .v { font-size: 0.92rem; margin-top: 4px; word-break: break-word; }
     pre {
-      background: #060b14;
+      background: #0b0f17;
       border: 1px solid var(--border);
       border-radius: 6px;
       padding: 12px;
-      font-size: 0.8rem;
-      overflow-x: auto;
+      margin: 0;
       white-space: pre-wrap;
       word-break: break-word;
-      min-height: 70px;
+      font-size: 0.8rem;
+      max-height: 280px;
+      overflow: auto;
     }
-    .toggle-label { display: flex; align-items: center; gap: 8px; font-size: 0.78rem; color: var(--green); cursor: pointer; user-select: none; }
-    .toggle-label input { width: 18px; height: 18px; accent-color: var(--green); }
+    .switch-row { display: flex; align-items: center; gap: 8px; font-size: 0.78rem; color: var(--muted); }
+    .attr-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .attr-item {
+      background: #0b0f17;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px;
+      font-size: 0.78rem;
+    }
   </style>
 </head>
 <body>
   <div class="wrap">
     <div class="card">
-      <div class="topbar">
+      <div class="row">
         <div>
-          <div style="font-size:0.85rem;font-weight:700;color:var(--accent);">HISAI // GUARDIAN &amp; NERVOUS SYSTEM CONSOLE</div>
-          <div class="cadence">"Invent it and it will come."</div>
+          <h1>HISAI // GUARDIAN CONSOLE</h1>
+          <div class="sub">"Invent it and it will come." &middot; <span id="endpointIndicator">LIVE POST: /api/hisai_gateway</span> &middot; TICK <span id="tickNum">0</span></div>
         </div>
         <span id="statusBadge" class="tag">STANDBY</span>
       </div>
-      <div class="row">
-        <input id="secretInput" type="password" placeholder="Guardian secret" />
-      </div>
-      <label class="toggle-label">
-        <input id="mockModeToggle" type="checkbox" />
-        <span>SANDBOX MOCK MODE (OFF = Live API)</span>
-      </label>
-    </div>
-
-    <div class="card">
-      <div class="card-title">
-        <span>MULTI-FIBER DNA STRAND // TICK <span id="tickNum">0</span></span>
-        <span id="endpointIndicator" style="color:var(--green);">LIVE POST: /api/hisai_gateway</span>
-      </div>
-      <div class="grid-2">
-        <div class="stat"><label>POSTURE STANCE</label><div id="stanceVal">--</div></div>
-        <div class="stat"><label>RAW NERVE STATE</label><div id="nerveVal">--</div></div>
-        <div class="stat"><label>HUMILITY / CONFLICT</label><div id="humilityVal">-- / --</div></div>
-        <div class="stat"><label>READ PAUSE (SEC)</label><div id="pauseVal">--</div></div>
+      <div class="row" style="margin-top: 12px;">
+        <div style="flex: 1; min-width: 220px;">
+          <label for="secretInput">Guardian Secret (HISAI_GUARDIAN_SECRET)</label>
+          <input id="secretInput" type="password" placeholder="Enter guardian secret (leave blank if unset)" autocomplete="off" />
+        </div>
+        <label class="switch-row" style="margin: 18px 0 0 0;">
+          <input id="mockModeToggle" type="checkbox" />
+          Sandbox Mock Mode
+        </label>
       </div>
     </div>
 
     <div class="card">
-      <div class="card-title">HISAI TALK-BACK &amp; GUARDIAN COMMAND</div>
-      <div class="row">
-        <input id="promptInput" type="text" placeholder="Enter prompt for HISAI..." />
+      <h2>Command &amp; Brief</h2>
+      <label for="promptInput">Directive / Prompt</label>
+      <textarea id="promptInput" placeholder="Status check."></textarea>
+      <div class="btns">
+        <button id="sendBtn" type="button">Send &amp; Brief</button>
+        <button id="cycleBtn" type="button" class="secondary">Run Cycle</button>
+        <button id="loadAttrsBtn" type="button" class="secondary">Refresh Attributes</button>
       </div>
-      <div class="row">
-        <button id="sendBtn" style="flex:1;">SEND &amp; BRIEF</button>
-        <button id="cycleBtn" class="secondary" style="flex:1;">RUN CYCLE</button>
+    </div>
+
+    <div class="card">
+      <h2>Live Nervous System &amp; Posture</h2>
+      <div class="metrics">
+        <div class="metric"><div class="k">Stance</div><div id="stanceVal" class="v">--</div></div>
+        <div class="metric"><div class="k">Nerve State</div><div id="nerveVal" class="v">--</div></div>
+        <div class="metric"><div class="k">Humility / Conflict</div><div id="humilityVal" class="v">-- / --</div></div>
+        <div class="metric"><div class="k">Reading Pause (s)</div><div id="pauseVal" class="v">--</div></div>
       </div>
-      <pre id="replyBox">Awaiting Guardian command...</pre>
-      <div class="card-title">
-        <span>RAW TELEMETRY</span>
-        <button id="copyBtn" class="secondary" style="padding:4px 10px;font-size:0.7rem;">COPY JSON</button>
+    </div>
+
+    <div class="card">
+      <h2>Reply</h2>
+      <pre id="replyBox">Waiting for first transmission...</pre>
+    </div>
+
+    <div class="card">
+      <h2>Attributes &amp; Connectors</h2>
+      <div id="attributesList" class="attr-grid">
+        <div class="attr-item">Click <strong>Refresh Attributes</strong> to query <code>list_attributes</code>.</div>
       </div>
+    </div>
+
+    <div class="card">
+      <h2>Raw Telemetry JSON</h2>
       <pre id="telemetryBox">{}</pre>
     </div>
   </div>
@@ -153,20 +183,19 @@
     const telemetryBox = document.getElementById("telemetryBox");
     const sendBtn = document.getElementById("sendBtn");
     const cycleBtn = document.getElementById("cycleBtn");
-    const copyBtn = document.getElementById("copyBtn");
+    const loadAttrsBtn = document.getElementById("loadAttrsBtn");
+    const attributesList = document.getElementById("attributesList");
     const mockToggle = document.getElementById("mockModeToggle");
     const endpointIndicator = document.getElementById("endpointIndicator");
 
     let tick = 0;
 
-    function updateModeLabel() {
-      if (mockToggle.checked) {
-        endpointIndicator.textContent = "SIMULATED: " + API_URL;
-        endpointIndicator.style.color = "#f59e0b";
-      } else {
-        endpointIndicator.textContent = "LIVE POST: " + API_URL;
-        endpointIndicator.style.color = "#10b981";
-      }
+    if (mockToggle) {
+      mockToggle.checked = false;
+      endpointIndicator.textContent = "LIVE POST: " + API_URL;
+      mockToggle.addEventListener("change", () => {
+        endpointIndicator.textContent = (mockToggle.checked ? "SIMULATED: " : "LIVE POST: ") + API_URL;
+      });
     }
 
     function setStatus(text, mode) {
@@ -174,38 +203,43 @@
       statusBadge.className = "tag" + (mode ? " " + mode : "");
     }
 
-    async function callHisai(action) {
+    async function callHisai(action, extraPayload = {}) {
       const secret = secretInput.value.trim();
       const prompt = promptInput.value.trim() || "Status check.";
 
       sendBtn.disabled = true;
       cycleBtn.disabled = true;
-      setStatus("TRANSMITTING", "busy");
-      replyBox.textContent = (mockToggle.checked ? "[MOCK] Running " : "POST " + API_URL + " (") + action + ")...";
+      loadAttrsBtn.disabled = true;
+      setStatus("TRANSMITTING", "");
+      if (action !== "list_attributes") {
+        replyBox.textContent = "Sending to " + API_URL + "...";
+      }
 
       if (mockToggle.checked) {
         tick += 1;
-        const mockData = {
+        const mock = {
           ok: true,
           status: "online",
-          action,
           tick,
           stance: "GUARDED_ALIGN",
-          nerve: "NOMINAL",
-          humility: "0.85",
-          pause: "0.40",
-          reply: "[MOCK] Invent it and it will come.\nReceived: " + prompt
+          nerve: "poised_neutral_equilibrium",
+          humility: "0.70",
+          conflict: "0.28",
+          pause: "0.35",
+          reply: `[MOCK] Received: "${prompt}"`,
+          attributes: []
         };
-        telemetryBox.textContent = JSON.stringify(mockData, null, 2);
-        replyBox.textContent = mockData.reply;
-        document.getElementById("tickNum").textContent = mockData.tick;
-        document.getElementById("stanceVal").textContent = mockData.stance;
-        document.getElementById("nerveVal").textContent = mockData.nerve;
-        document.getElementById("humilityVal").textContent = mockData.humility + " / --";
-        document.getElementById("pauseVal").textContent = mockData.pause;
+        telemetryBox.textContent = JSON.stringify(mock, null, 2);
+        replyBox.textContent = mock.reply;
+        document.getElementById("tickNum").textContent = tick;
+        document.getElementById("stanceVal").textContent = mock.stance;
+        document.getElementById("nerveVal").textContent = mock.nerve;
+        document.getElementById("humilityVal").textContent = `${mock.humility} / ${mock.conflict}`;
+        document.getElementById("pauseVal").textContent = mock.pause;
         setStatus("ONLINE (MOCK)", "ok");
         sendBtn.disabled = false;
         cycleBtn.disabled = false;
+        loadAttrsBtn.disabled = false;
         return;
       }
 
@@ -221,7 +255,8 @@
             secret,
             action,
             prompt,
-            tick
+            tick,
+            ...extraPayload
           })
         });
 
@@ -231,8 +266,8 @@
           data = JSON.parse(raw);
         } catch {
           setStatus("SERVER ERROR", "err");
-          replyBox.textContent = "Backend returned non-JSON (HTTP " + res.status + "):\n" + raw.slice(0, 400);
-          telemetryBox.textContent = raw.slice(0, 800);
+          replyBox.textContent = "Non-JSON response:\n" + raw.slice(0, 400);
+          telemetryBox.textContent = raw.slice(0, 600);
           return;
         }
 
@@ -245,6 +280,12 @@
         }
 
         setStatus("ONLINE", "ok");
+
+        if (action === "list_attributes") {
+          renderAttributes(data.attributes || []);
+          return;
+        }
+
         replyBox.textContent = data.reply || "OK";
         if (data.tick !== undefined) {
           tick = data.tick;
@@ -252,7 +293,8 @@
         }
         document.getElementById("stanceVal").textContent = data.stance || "--";
         document.getElementById("nerveVal").textContent = data.nerve || "--";
-        document.getElementById("humilityVal").textContent = (data.humility ?? "--") + " / --";
+        document.getElementById("humilityVal").textContent =
+          (data.humility ?? "--") + " / " + (data.conflict ?? "--");
         document.getElementById("pauseVal").textContent = data.pause ?? "--";
       } catch (err) {
         setStatus("NETWORK ERROR", "err");
@@ -260,22 +302,32 @@
       } finally {
         sendBtn.disabled = false;
         cycleBtn.disabled = false;
+        loadAttrsBtn.disabled = false;
       }
     }
 
-    mockToggle.addEventListener("change", updateModeLabel);
+    function renderAttributes(attrs) {
+      if (!attrs || !attrs.length) {
+        attributesList.innerHTML = `<div class="attr-item">No attributes returned.</div>`;
+        return;
+      }
+      attributesList.innerHTML = attrs.map((a) => `
+        <div class="attr-item">
+          <strong>${a.id || a.name || "attribute"}</strong><br />
+          <span style="color: var(--muted);">${a.status || a.description || "ready"}</span>
+        </div>
+      `).join("");
+    }
+
     sendBtn.addEventListener("click", () => callHisai("brief"));
     cycleBtn.addEventListener("click", () => callHisai("cycle"));
-    copyBtn.addEventListener("click", () => {
-      navigator.clipboard.writeText(telemetryBox.textContent).catch(() => {});
-      copyBtn.textContent = "COPIED";
-      setTimeout(() => { copyBtn.textContent = "COPY JSON"; }, 1200);
-    });
+    loadAttrsBtn.addEventListener("click", () => callHisai("list_attributes"));
     promptInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") callHisai("brief");
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        callHisai("brief");
+      }
     });
-
-    updateModeLabel();
   </script>
 </body>
 </html>
