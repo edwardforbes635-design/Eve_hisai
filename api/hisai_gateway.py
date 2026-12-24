@@ -151,13 +151,13 @@ class handler(BaseHTTPRequestHandler):
             raw_body = self.rfile.read(length).decode("utf-8") if length > 0 else "{}"
             body = json.loads(raw_body) if raw_body.strip() else {}
 
-            guardian_secret = os.environ.get("HISAI_GUARDIAN_SECRET", "").strip()
-            provided = (
+                guardian_secret = os.environ.get("HISAI_GUARDIAN_SECRET", "").strip()
+                provided = (
                 self.headers.get("X-Guardian-Secret")
                 or body.get("guardian_secret")
                 or body.get("secret")
                 or ""
-            ).strip()
+                ).strip()
 
             if guardian_secret and provided != guardian_secret:
                 self._send_json(401, {"ok": False, "error": "Invalid Guardian Secret."})
