@@ -526,7 +526,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--cmd",
         help="Optional shell command to run instead of the default runner for the file.",
     )
-        parser.add_argument(
+    parser.add_argument(
         "--cwd",
         help="Working directory for running the code (defaults to the file's directory).",
     )
