@@ -161,15 +161,15 @@ class handler(BaseHTTPRequestHandler):
                 ).strip()
 
             if guardian_secret and provided != guardian_secret:
-                self._send_json(401, {"ok": False, "error": "Invalid Guardian Secret."})
-                return
+                  self._send_json(401, {"ok": False, "error": "Invalid Guardian Secret."})
+                  return
 
             hardware_id = os.environ.get("HISAI_HARDWARE_ID", "VERCEL-HISAI-PRIMARY")
             prompt = str(body.get("prompt", "Status check.")).strip() or "Status check."
             action = str(body.get("action", "brief")).strip() or "brief"
             if action == "list_attributes":
-            self._send_json(200, {"ok": True, "attributes": list_attributes()})
-            return
+                  self._send_json(200, {"ok": True, "attributes": list_attributes()})
+                  return
 
             if action == "run_attribute":
                 result = run_attribute(
@@ -177,8 +177,8 @@ class handler(BaseHTTPRequestHandler):
                     body.get("attr_action", ""),
                     body.get("payload") or {},
                 )
-                self._send_json(200 if result.get("ok") else 400, result)
-            return
+                    self._send_json(200 if result.get("ok") else 400, result)
+                    return
                 
             history = body.get("history") if isinstance(body.get("history"), list) else None
             evidence_certainty = float(body.get("evidence_certainty", 0.65))
