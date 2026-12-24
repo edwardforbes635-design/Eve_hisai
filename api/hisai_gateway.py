@@ -156,6 +156,7 @@ class handler(BaseHTTPRequestHandler):
                 self.headers.get("X-Guardian-Secret")
                     or body.get("guardian_secret")
                     or body.get("secret")
+                    or body.get("owner_secret")
                     or ""
                 ).strip()
 
