@@ -16,11 +16,8 @@ Gateway (`api/hisai_gateway.py`) only talks to the box. On Vercel, state uses `/
 
 ```bash
 pip install -r requirements.txt
-# or: pip install flask
 
-# From the package root:
-export FLASK_APP=api.hisai_gateway:app
-flask run
+# From the package root:/.
 # then open http://127.0.0.1:5000/  (serves public/index.html if configured, or open the HTML directly and point fetch at the API)
 ```
 
