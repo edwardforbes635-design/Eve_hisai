@@ -13,8 +13,16 @@ CORE_DIR = os.path.join(ROOT_DIR, "core")
 for _path in (ROOT_DIR, CORE_DIR):
     if _path not in sys.path:
         sys.path.insert(0, _path)
-from core.attributes import list_attributes, run_attribute
+try:
+    from core.attributes import list_attributes, run_attribute
+except Exception:
+    def list_attributes():
+        return []
+    def run_attribute(attr_id, attr_action, payload):
+        return {"ok": False, "error": "core.attributes is not available"}
+
 DEFAULT_MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash").strip()
+
 AI_NAME = os.environ.get("HISAI_NODE_NAME", "AL").strip() or "AL"
 SYSTEM_NAME = "HISAI"
 OPENING_CADENCE = "Invent it and it will come."
