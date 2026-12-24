@@ -1,7 +1,6 @@
 {
-  "version": 2,
   "rewrites": [
-    { "source": "/api/(.*)", "destination": "/api/hisai_gateway.py" },
+    { "source": "/api/hisai_gateway", "destination": "/api/hisai_gateway.py" },
     { "source": "/", "destination": "/public/index.html" }
   ]
 }
