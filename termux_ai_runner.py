@@ -526,4 +526,78 @@ def build_parser() -> argparse.ArgumentParser:
         "--cmd",
         help="Optional shell command to run instead of the default runner for the file.",
     )
-    parser.a
+        parser.add_argument(
+        "--cwd",
+        help="Working directory for running the code (defaults to the file's directory).",
+    )
+    parser.add_argument(
+        "--provider",
+        choices=("gemini", "openai", "gateway"),
+        default=os.environ.get("AI_PROVIDER", "gemini"),
+        help="AI integration backend (default: gemini or $AI_PROVIDER).",
+    )
+    parser.add_argument("--model", help="Override AI model name.")
+    parser.add_argument("--api-key", help="API key (prefer GEMINI_API_KEY / OPENAI_API_KEY env).")
+    parser.add_argument("--base-url", help="Base URL for OpenAI-compatible provider.")
+    parser.add_argument("--gateway-url", help="URL for custom HTTP gateway provider.")
+    parser.add_argument("--gateway-secret", help="Secret header for custom gateway provider.")
+    parser.add_argument(
+        "--timeout", type=int, default=30, help="Terminal command timeout in seconds (default: 30)."
+    )
+    parser.add_argument(
+        "--ai-timeout", type=int, default=60, help="AI HTTP request timeout in seconds (default: 60)."
+    )
+    parser.add_argument(
+        "--max-retries", type=int, default=3, help="Maximum AI fix attempts (default: 3)."
+    )
+    parser.add_argument(
+        "--auto-apply",
+        action="store_true",
+        help="Apply AI-suggested fixes without prompting (still saves a .bak backup).",
+    )
+    parser.add_argument(
+        "--yes",
+        action="store_true",
+        help="Skip safety prompt on flagged --cmd patterns.",
+    )
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Only run and check the code; do not call the AI integration.",
+    )
+    parser.add_argument(
+        "--log",
+        help="Optional path to write a JSON log of attempts and diagnoses.",
+    )
+    return parser
+
+
+def main(argv: Optional[List[str]] = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+
+    if not args.file:
+        parser.print_help()
+        return 2
+
+    file_path = Path(args.file).expanduser().resolve()
+    if not file_path.is_file():
+        print(f"[x] File not found: {file_path}")
+        return 2
+
+    env_tag = "Termux" if is_termux() else sys.platform
+    print(f"[i] Environment: {env_tag} | Provider: {args.provider} | Shell: {detect_shell()}")
+
+    ok, history = run_and_fix_loop(file_path, args)
+
+    if args.log:
+        log_path = Path(args.log).expanduser().resolve()
+        log_path.write_text(json.dumps(history, indent=2), encoding="utf-8")
+        print(f"[i] Run log written to: {log_path}")
+
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+
