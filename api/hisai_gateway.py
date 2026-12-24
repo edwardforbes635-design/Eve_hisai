@@ -154,9 +154,9 @@ class handler(BaseHTTPRequestHandler):
                 guardian_secret = os.environ.get("HISAI_GUARDIAN_SECRET", "").strip()
                 provided = (
                 self.headers.get("X-Guardian-Secret")
-                or body.get("guardian_secret")
-                or body.get("secret")
-                or ""
+                    or body.get("guardian_secret")
+                    or body.get("secret")
+                    or ""
                 ).strip()
 
             if guardian_secret and provided != guardian_secret:
