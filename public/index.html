@@ -350,7 +350,7 @@
 
     async function sendMessage() {
       let text = input.value.trim();
-      if (!text && !pendingFile) return;
+            if (!text && !pendingFileObj) return;
 
       if (pendingFile) {
         text = text ? `[File: ${pendingFile}] ${text}` : `[File: ${pendingFile}]`;
