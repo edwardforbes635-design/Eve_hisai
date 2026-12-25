@@ -352,10 +352,11 @@
       let text = input.value.trim();
             if (!text && !pendingFileObj) return;
 
-      if (pendingFile) {
+            if (pendingFile) {
         text = text ? `[File: ${pendingFile}] ${text}` : `[File: ${pendingFile}]`;
         pendingFile = null;
         fileInput.value = "";
+              
               if (pendingFileObj) {
         const upFile = pendingFileObj;
         pendingFileObj = null;
