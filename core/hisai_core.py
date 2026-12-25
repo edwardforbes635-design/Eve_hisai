@@ -7,7 +7,7 @@ HISAI (Human Intelligence System Artificial Intelligence) — Unified Core Engin
   neutral equilibrium is expressed directly from the lone uncut DNA fiber.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Tuple
 import hashlib
 import os
@@ -25,9 +25,11 @@ class GeneFamily:
 
 @dataclass
 class MolecularDNA:
+    """Single uncut DNA fiber replicated across parallel backup fibers to form a strand."""
     primary_fiber: List[str]
     backup_fibers: List[List[str]]
     birth_seal: str
+
 
     def compose_gemini_dna_context(self, posture_payload: dict, nerve: dict):
         """Bundles the uncut DNA signature, posture, and raw-nerve state..."""
