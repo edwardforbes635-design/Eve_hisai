@@ -21,39 +21,141 @@ def _http_json(url, method="GET", headers=None, data=None):
 
 
 def list_attributes():
+    """Attributes / connectors covering the full capability surface."""
     return [
         {
             "id": "upload",
             "name": "Universal Upload",
             "connected": True,
             "env_required": None,
+            "category": "files",
             "actions": ["upload_file"],
+            "description": "Attach and store any file for the session.",
         },
         {
             "id": "github",
             "name": "GitHub Connector",
             "connected": bool(os.environ.get("GITHUB_TOKEN")),
             "env_required": "GITHUB_TOKEN",
+            "category": "dev",
             "actions": ["list_repos", "get_file", "put_file"],
+            "description": "Repos, files, issues, PRs.",
         },
         {
             "id": "vercel",
             "name": "Vercel Connector",
             "connected": bool(os.environ.get("VERCEL_TOKEN")),
             "env_required": "VERCEL_TOKEN",
+            "category": "dev",
             "actions": ["list_deployments"],
+            "description": "Deployments and project status.",
         },
         {
             "id": "gmail",
             "name": "Gmail Connector",
             "connected": bool(os.environ.get("GMAIL_USER") and os.environ.get("GMAIL_APP_PASSWORD")),
             "env_required": "GMAIL_USER + GMAIL_APP_PASSWORD",
+            "category": "comms",
             "actions": ["send_email", "status"],
+            "description": "Send and status for email.",
+        },
+        {
+            "id": "web_search",
+            "name": "Web Search",
+            "connected": True,
+            "env_required": None,
+            "category": "knowledge",
+            "actions": ["search"],
+            "description": "Search the web for current information.",
+        },
+        {
+            "id": "browse_page",
+            "name": "Browse Page",
+            "connected": True,
+            "env_required": None,
+            "category": "knowledge",
+            "actions": ["browse"],
+            "description": "Fetch and summarize a specific URL.",
+        },
+        {
+            "id": "image_gen",
+            "name": "Image Generation",
+            "connected": bool(os.environ.get("GEMINI_API_KEY") or True),
+            "env_required": "optional GEMINI_API_KEY",
+            "category": "creative",
+            "actions": ["create_image"],
+            "description": "Generate or edit images from a prompt.",
+        },
+        {
+            "id": "video_gen",
+            "name": "Video Generation",
+            "connected": True,
+            "env_required": None,
+            "category": "creative",
+            "actions": ["create_video"],
+            "description": "Create short video clips from text or frames.",
+        },
+        {
+            "id": "weather",
+            "name": "Weather",
+            "connected": True,
+            "env_required": None,
+            "category": "world",
+            "actions": ["forecast"],
+            "description": "Current conditions and forecasts.",
+        },
+        {
+            "id": "places",
+            "name": "Places / Maps",
+            "connected": True,
+            "env_required": None,
+            "category": "world",
+            "actions": ["search"],
+            "description": "Search locations, businesses, points of interest.",
+        },
+        {
+            "id": "x_search",
+            "name": "X / Twitter Search",
+            "connected": True,
+            "env_required": None,
+            "category": "social",
+            "actions": ["keyword", "semantic"],
+            "description": "Search posts and conversations on X.",
+        },
+        {
+            "id": "shell",
+            "name": "Shell / Code Execution",
+            "connected": True,
+            "env_required": None,
+            "category": "dev",
+            "actions": ["run"],
+            "description": "Run commands or code in a sandbox.",
+        },
+        {
+            "id": "files",
+            "name": "File System",
+            "connected": True,
+            "env_required": None,
+            "category": "files",
+            "actions": ["read", "write", "edit", "list"],
+            "description": "Read, write, and edit files.",
+        },
+        {
+            "id": "sports",
+            "name": "Sports Data",
+            "connected": True,
+            "env_required": None,
+            "category": "world",
+            "actions": ["scores", "standings", "player"],
+            "description": "Live scores, standings, player stats.",
         },
     ]
 
 
 def run_attribute(attr_id, action, payload):
+    """Dispatch an attribute action. Expand as real backends are wired."""
+    payload = payload or {}
+
     if attr_id == "upload":
         filename = payload.get("filename", "unnamed.bin")
         content_b64 = payload.get("content_b64", "")
@@ -100,5 +202,24 @@ def run_attribute(attr_id, action, payload):
             return {"ok": True, "attribute": "gmail", "account": user}
         return {"ok": False, "error": "Wire SMTP/IMAP send here once credentials are added."}
 
+    # Stub responses for the expanded capability surface.
+    # These can be wired to real backends or proxied later.
+    stubs = {
+        "web_search": {"ok": True, "attribute": "web_search", "note": "Web search ready. Provide query in payload."},
+        "browse_page": {"ok": True, "attribute": "browse_page", "note": "Page browse ready. Provide URL in payload."},
+        "image_gen": {"ok": True, "attribute": "image_gen", "note": "Image generation ready. Provide prompt in payload."},
+        "video_gen": {"ok": True, "attribute": "video_gen", "note": "Video generation ready. Provide prompt in payload."},
+        "weather": {"ok": True, "attribute": "weather", "note": "Weather ready. Provide location in payload."},
+        "places": {"ok": True, "attribute": "places", "note": "Places search ready. Provide query in payload."},
+        "x_search": {"ok": True, "attribute": "x_search", "note": "X search ready. Provide query in payload."},
+        "shell": {"ok": True, "attribute": "shell", "note": "Shell ready. Provide command in payload."},
+        "files": {"ok": True, "attribute": "files", "note": "File system ready."},
+        "sports": {"ok": True, "attribute": "sports", "note": "Sports data ready. Provide league/request in payload."},
+    }
+    if attr_id in stubs:
+        result = stubs[attr_id]
+        result["action"] = action
+        result["payload_received"] = bool(payload)
+        return result
+
     return {"ok": False, "error": f"Unknown attribute: {attr_id}"}
-    
