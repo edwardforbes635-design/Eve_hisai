@@ -307,15 +307,22 @@
       updateSecretBadge();
       secretBar.classList.remove("open");
     });
+      
+      let pendingFileObj = null;
 
     attachBtn.addEventListener("click", () => fileInput.click());
     fileInput.addEventListener("change", () => {
       const f = fileInput.files[0];
       if (!f) return;
-      pendingFile = f.name;
-      input.placeholder = `Attached: ${f.name} — add a note...`;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const b64 = String(reader.result || "").split(",")[1] || "";
+        pendingFileObj = { filename: f.name, content_b64: b64 };
+        input.placeholder = `Attached: ${f.name} — add a note or send...`;
+      };
+      reader.readAsDataURL(f);
     });
-
+    
     // Auto-grow textarea
     input.addEventListener("input", () => {
       input.style.height = "auto";
