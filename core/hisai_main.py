@@ -1,11 +1,11 @@
 """
 HISAI — Unified Organism Runner & Persistence Layer (core/hisai_main.py)
 """
+
 from dataclasses import asdict
 from pathlib import Path
 from typing import Dict, List, Optional
 import json
-
 
 from .hisai_core import HISAICore, MolecularDNA
 from .hisai_memory_dream import HISAIPersonalMind, MemoryTier, MemoryType, StenoGene
@@ -121,6 +121,7 @@ class HISAIOrganism:
             org.mind.genes[gid] = StenoGene(**gdata)
         return org
 
+
 if __name__ == "__main__":
     hisai = HISAIOrganism(
         hardware_id="LOCAL-CREATOR-RIG",
@@ -135,4 +136,5 @@ if __name__ == "__main__":
         enforce_reading_pause=False,
     )
     hisai.save_state()
-    print(out)
+    print(json.dumps(out, indent=2))
+    
