@@ -1,6 +1,5 @@
 {
-  "rewrites": [
-    { "source": "/api/hisai_gateway", "destination": "/api/hisai_gateway.py" },
+  "rewrites":
     { "source": "/", "destination": "/public/index.html" }
   ]
 }
