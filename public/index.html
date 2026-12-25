@@ -349,12 +349,32 @@
         text = text ? `[File: ${pendingFile}] ${text}` : `[File: ${pendingFile}]`;
         pendingFile = null;
         fileInput.value = "";
+              if (pendingFileObj) {
+        const upFile = pendingFileObj;
+        pendingFileObj = null;
+        fileInput.value = "";
         input.placeholder = "Write to Eve...";
-      }
-
-      input.value = "";
-      input.style.height = "auto";
-      addMsg(text, "user");
+        addMsg(`Uploading ${upFile.filename}...`, "eve typing");
+        try {
+          const upRes = await fetch(ENDPOINT, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "X-Guardian-Secret": guardianSecret },
+            body: JSON.stringify({
+              guardian_secret: guardianSecret,
+              action: "run_attribute",
+              attr_id: "upload",
+              attr_action: "upload_file",
+              payload: upFile
+            })
+          });
+          const upData = await upRes.json();
+          if (!upRes.ok) addMsg(`Upload error: ${upData.error || upRes.status}`, "eve", true);
+          else text = text ? `[Uploaded: ${upFile.filename}] ${text}` : `[Uploaded: ${upFile.filename}]`;
+        } catch (err) {
+          addMsg(`Upload failed: ${err.message}`, "eve", true);
+        }
+              }
+        
       history.push({ role: "user", parts: [{ text }] });
 
       const thinking = addMsg("Thinking...", "eve typing");
