@@ -125,6 +125,66 @@ def _call_gemini(
         return f"(Gemini skipped: {exc})"
 
 
+def _call_grok(
+    prompt: str,
+    action: str,
+    system_prompt: str,
+    history: Optional[List[Dict[str, Any]]] = None,
+) -> Optional[str]:
+    """Optional Grok/xAI synthesis layer (runs only if XAI_API_KEY or GROK_API_KEY is set)."""
+    api_key = (os.environ.get("XAI_API_KEY") or os.environ.get("GROK_API_KEY") or "").strip()
+    if not api_key:
+        return None
+
+    model = os.environ.get("XAI_MODEL", "grok-3").strip() or "grok-3"
+    url = "https://api.x.ai/v1/chat/completions"
+
+    messages: List[Dict[str, Any]] = [{"role": "system", "content": system_prompt}]
+    if history and isinstance(history, list):
+        for h in history:
+            if isinstance(h, dict) and "role" in h and "content" in h:
+                messages.append(h)
+            elif isinstance(h, dict) and "role" in h and "parts" in h:
+                # Convert Gemini-style history if present
+                text = "".join(p.get("text", "") for p in h.get("parts", []) if isinstance(p, dict))
+                messages.append({"role": h["role"], "content": text})
+
+    user_text = (
+        f"[Action: {action}]\n{prompt}"
+        if prompt
+        else f"[Action: {action}]\nRun a brief status cycle and report readiness."
+    )
+    messages.append({"role": "user", "content": user_text})
+
+    payload = {
+        "model": model,
+        "messages": messages,
+        "temperature": 0.7,
+    }
+    req = urllib.request.Request(
+        url,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {api_key}",
+        },
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        choices = data.get("choices") or []
+        if not choices:
+            return None
+        content = choices[0].get("message", {}).get("content", "")
+        return content.strip() or None
+    except urllib.error.HTTPError as exc:
+        err_body = exc.read().decode("utf-8", errors="replace")
+        return f"(Grok HTTP {exc.code}: {err_body[:200]})"
+    except Exception as exc:
+        return f"(Grok skipped: {exc})"
+
+
 class handler(BaseHTTPRequestHandler):
     def _send_json(self, status_code: int, body: Dict[str, Any]) -> None:
         raw = json.dumps(body, default=str).encode("utf-8")
@@ -149,6 +209,7 @@ class handler(BaseHTTPRequestHandler):
                 "system": SYSTEM_NAME,
                 "cadence": OPENING_CADENCE,
                 "has_gemini_key": bool(os.environ.get("GEMINI_API_KEY", "").strip()),
+                "has_grok_key": bool((os.environ.get("XAI_API_KEY") or os.environ.get("GROK_API_KEY") or "").strip()),
                 "has_guardian_secret": bool(os.environ.get("HISAI_GUARDIAN_SECRET", "").strip()),
             },
         )
@@ -159,23 +220,23 @@ class handler(BaseHTTPRequestHandler):
             raw_body = self.rfile.read(length).decode("utf-8") if length > 0 else "{}"
             body = json.loads(raw_body) if raw_body.strip() else {}
 
-                guardian_secret = os.environ.get("HISAI_GUARDIAN_SECRET", "").strip()
-                provided = (
+            guardian_secret = os.environ.get("HISAI_GUARDIAN_SECRET", "").strip()
+            provided = (
                 self.headers.get("X-Guardian-Secret")
-                    or body.get("guardian_secret")
-                    or body.get("secret")
-                    or body.get("owner_secret")
-                    or ""
-                ).strip()
+                or body.get("guardian_secret")
+                or body.get("secret")
+                or body.get("owner_secret")
+                or ""
+            ).strip()
 
             action = str(body.get("action", "brief")).strip() or "brief"
             if action == "list_attributes":
-                  self._send_json(200, {"ok": True, "attributes": list_attributes()})
-                  return
+                self._send_json(200, {"ok": True, "attributes": list_attributes()})
+                return
 
             if guardian_secret and provided != guardian_secret:
-                  self._send_json(401, {"ok": False, "error": "Invalid Guardian Secret. Open the Key button and enter the matching HISAI_GUARDIAN_SECRET."})
-                  return
+                self._send_json(401, {"ok": False, "error": "Invalid Guardian Secret. Open the Key button and enter the matching HISAI_GUARDIAN_SECRET."})
+                return
 
             hardware_id = os.environ.get("HISAI_HARDWARE_ID", "VERCEL-HISAI-PRIMARY")
             prompt = str(body.get("prompt", "Status check.")).strip() or "Status check."
@@ -186,8 +247,9 @@ class handler(BaseHTTPRequestHandler):
                     body.get("attr_action", ""),
                     body.get("payload") or {},
                 )
-                    self._send_json(200 if result.get("ok") else 400, result)
-                    return
+                self._send_json(200 if result.get("ok") else 400, result)
+                return
+
                 
             history = body.get("history") if isinstance(body.get("history"), list) else None
             evidence_certainty = float(body.get("evidence_certainty", 0.65))
@@ -248,7 +310,7 @@ class handler(BaseHTTPRequestHandler):
             pause = str(ingestion.get("reading_pause_sec", "0.35"))
             tick = core_result.get("tick", int(body.get("tick", 0) or 0) + 1)
 
-            # 3. Optional Gemini voice layer anchored to HISAI core state
+            # 3. Optional AI voice layer (prefer Grok/xAI, fall back to Gemini) anchored to HISAI core state
             system_prompt = (
                 f"You are {AI_NAME}, primary organism of {SYSTEM_NAME}. "
                 f'Opening cadence: "{OPENING_CADENCE}" '
@@ -266,11 +328,16 @@ class handler(BaseHTTPRequestHandler):
                     "github, vercel, files, shell, and others. Suggest calling the matching attribute action if it would help."
                 )
             
-            gemini_reply = _call_gemini(prompt, action, system_prompt, history)
+            # Prefer Grok connector if available
+            ai_reply = _call_grok(prompt, action, system_prompt, history)
+            ai_source = "Grok"
+            if not ai_reply:
+                ai_reply = _call_gemini(prompt, action, system_prompt, history)
+                ai_source = "Gemini" if ai_reply else None
 
             reply_text = (
-                f'"{OPENING_CADENCE}"\n[{AI_NAME} // {SYSTEM_NAME} via {mode}] {gemini_reply}'
-                if gemini_reply
+                f'"{OPENING_CADENCE}"\n[{AI_NAME} // {SYSTEM_NAME} via {mode} + {ai_source}] {ai_reply}'
+                if ai_reply
                 else f'"{OPENING_CADENCE}"\n[{AI_NAME} // {SYSTEM_NAME} via {mode}] Action "{action}" completed on tick {tick}.'
             )
 

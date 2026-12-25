@@ -16,7 +16,8 @@ Set these in your Vercel project settings (do not hardcode them in the repo):
 
 - `HISAI_GUARDIAN_SECRET` — secret checked against the `X-Guardian-Secret` request header
 - `HISAI_STATE_DIR` — `/tmp/hisai_local_data` (required for writable storage on Vercel)
-- `GEMINI_API_KEY` — optional, for Gemini calls (`gemini-2.5-flash`)
+- `XAI_API_KEY` or `GROK_API_KEY` — preferred, for Grok/xAI calls (`grok-3` by default)
+- `GEMINI_API_KEY` — optional fallback, for Gemini calls (`gemini-2.5-flash`)
 
 ## Structure
 
