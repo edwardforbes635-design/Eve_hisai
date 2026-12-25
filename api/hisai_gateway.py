@@ -168,16 +168,17 @@ class handler(BaseHTTPRequestHandler):
                     or ""
                 ).strip()
 
-            if guardian_secret and provided != guardian_secret:
-                  self._send_json(401, {"ok": False, "error": "Invalid Guardian Secret."})
-                  return
-
-            hardware_id = os.environ.get("HISAI_HARDWARE_ID", "VERCEL-HISAI-PRIMARY")
-            prompt = str(body.get("prompt", "Status check.")).strip() or "Status check."
             action = str(body.get("action", "brief")).strip() or "brief"
             if action == "list_attributes":
                   self._send_json(200, {"ok": True, "attributes": list_attributes()})
                   return
+
+            if guardian_secret and provided != guardian_secret:
+                  self._send_json(401, {"ok": False, "error": "Invalid Guardian Secret. Open the Key button and enter the matching HISAI_GUARDIAN_SECRET."})
+                  return
+
+            hardware_id = os.environ.get("HISAI_HARDWARE_ID", "VERCEL-HISAI-PRIMARY")
+            prompt = str(body.get("prompt", "Status check.")).strip() or "Status check."
 
             if action == "run_attribute":
                 result = run_attribute(
