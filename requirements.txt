@@ -1,1 +1,3 @@
 # HISAI Core Engine - Python Standard Library Only (zero external dependencies for the organism itself)
+
+# stdlib only - no external deps required for HISAI core
