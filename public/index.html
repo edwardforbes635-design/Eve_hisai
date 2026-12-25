@@ -352,11 +352,8 @@
             if (!text && !pendingFileObj) return;
 
             if (pendingFile) {
-        text = text ? `[File: ${pendingFile}] ${text}` : `[File: ${pendingFile}]`;
-        pendingFile = null;
-        fileInput.value = "";
               
-              if (pendingFileObj) {
+            if (pendingFileObj) {
         const upFile = pendingFileObj;
         pendingFileObj = null;
         fileInput.value = "";
