@@ -41,7 +41,7 @@ class MolecularDNA:
         }
       
   @classmethod
-    def generate_at_birth(
+     def generate_at_birth(
         cls,
         length: int = 24,
         backup_copies: int = 3,
