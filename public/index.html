@@ -347,11 +347,11 @@
       return div;
     }
 
-    async function sendMessage() {
+        async function sendMessage() {
       let text = input.value.trim();
-            if (!text && !pendingFileObj) return;
-      
-            if (pendingFileObj) {
+      if (!text && !pendingFileObj) return;
+
+      if (pendingFileObj) {
         const upFile = pendingFileObj;
         pendingFileObj = null;
         fileInput.value = "";
@@ -375,8 +375,10 @@
         } catch (err) {
           addMsg(`Upload failed: ${err.message}`, "eve", true);
         }
-        
+      }
+
       history.push({ role: "user", parts: [{ text }] });
+          
 
       const thinking = addMsg("Thinking...", "eve typing");
       sendBtn.disabled = true;
