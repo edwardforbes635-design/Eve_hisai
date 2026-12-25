@@ -251,6 +251,38 @@
     const saveSecretBtn = document.getElementById("saveSecret");
     const attachBtn = document.getElementById("attachBtn");
     const fileInput = document.getElementById("fileInput");
+        const attrsToggle = document.getElementById("attrsToggle");
+    const attrsBar = document.getElementById("attrsBar");
+
+    attrsToggle.addEventListener("click", async () => {
+      const opening = attrsBar.style.display === "none";
+      attrsBar.style.display = opening ? "flex" : "none";
+      if (!opening) return;
+      attrsBar.innerHTML = `<span style="color:var(--muted);font-size:0.82rem;">Loading attributes...</span>`;
+      try {
+        const res = await fetch(ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "X-Guardian-Secret": guardianSecret },
+          body: JSON.stringify({ guardian_secret: guardianSecret, action: "list_attributes" })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          attrsBar.innerHTML = `<span style="color:#f87171;font-size:0.82rem;">${data.error || "Auth required"}</span>`;
+          return;
+        }
+        attrsBar.innerHTML = (data.attributes || []).map(a => `
+          <div style="border:1px solid var(--border);border-radius:10px;padding:8px 12px;background:var(--bg);font-size:0.78rem;min-width:140px;">
+            <div style="font-weight:600;color:var(--text);">${a.name}</div>
+            <div style="color:${a.connected ? "#34d399" : "var(--muted)"};margin-top:2px;">
+              ${a.connected ? "Connected" : `Needs ${a.env_required}`}
+            </div>
+          </div>
+        `).join("");
+      } catch (err) {
+        attrsBar.innerHTML = `<span style="color:#f87171;font-size:0.82rem;">${err.message}</span>`;
+      }
+    });
+    
 
     let guardianSecret = localStorage.getItem("eve_guardian_secret") || "";
     let history = [];
