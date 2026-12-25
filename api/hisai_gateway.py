@@ -255,6 +255,16 @@ class handler(BaseHTTPRequestHandler):
                 f"Humility: {humility} | Conflict: {conflict}. "
                 "Respond clearly, concisely, and calmly."
             )
+            
+            active_attribute = body.get("active_attribute")
+            if active_attribute:
+                system_prompt += (
+                    f"\n\nThe user has selected the attribute/connector: {active_attribute}. "
+                    "Acknowledge it and use or describe how it applies to the request when relevant. "
+                    "Available attributes include weather, places, web_search, browse_page, image_gen, "
+                    "github, vercel, files, shell, and others. Suggest calling the matching attribute action if it would help."
+                )
+            
             gemini_reply = _call_gemini(prompt, action, system_prompt, history)
 
             reply_text = (

@@ -492,18 +492,23 @@
       sendBtn.disabled = true;
 
       try {
+        const payload = {
+          guardian_secret: guardianSecret,
+          action: "brief",
+          prompt: text,
+          history: history.slice(-10)
+        };
+        if (selectedAttr) {
+          payload.active_attribute = selectedAttr;
+          payload.prompt = `[Using attribute: ${selectedAttr}] ${text}`;
+        }
         const res = await fetch(ENDPOINT, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
             "X-Guardian-Secret": guardianSecret
           },
-          body: JSON.stringify({
-            guardian_secret: guardianSecret,
-            action: "brief",
-            prompt: text,
-            history: history.slice(-10)
-          })
+          body: JSON.stringify(payload)
         });
 
         const data = await res.json();
@@ -517,6 +522,8 @@
         const reply = data.reply || JSON.stringify(data, null, 2);
         addMsg(reply, "eve");
         history.push({ role: "model", parts: [{ text: reply }] });
+        selectedAttr = null;
+        document.querySelectorAll(".attr-card").forEach(c => c.classList.remove("selected"));
       } catch (err) {
         thinking.remove();
         addMsg(`Could not reach Eve: ${err.message}`, "eve", true);
