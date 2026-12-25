@@ -350,9 +350,7 @@
     async function sendMessage() {
       let text = input.value.trim();
             if (!text && !pendingFileObj) return;
-
-            if (pendingFile) {
-              
+      
             if (pendingFileObj) {
         const upFile = pendingFileObj;
         pendingFileObj = null;
