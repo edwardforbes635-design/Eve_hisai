@@ -30,7 +30,7 @@ class BoxEntry:
 
     def enter(self, way: str, payload: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         """Single entry. Selects the correct box and returns only that box's result."""
-        payload = payload or 
+        payload = payload or {}
         way = (way or "wake").strip().lower()
 
         if way == "wake":

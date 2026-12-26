@@ -42,13 +42,13 @@ class MolecularDNA:
             "nerve": nerve,
         }
       
-  @classmethod
-     def generate_at_birth(
+    @classmethod
+    def generate_at_birth(
         cls,
         length: int = 24,
         backup_copies: int = 3,
         seed_entropy: Optional[bytes] = None,
-        ) -> "MolecularDNA":
+    ) -> "MolecularDNA":
         entropy = seed_entropy or os.urandom(32)
         rng = random.Random(int.from_bytes(entropy, "big"))
         lone_fiber: List[str] = []
@@ -317,7 +317,7 @@ class HISAICore:
             posture_stance = "grounded_inventive"
             posture_tone = "open, composed, inventive"
 
-                posture_payload = {
+        posture_payload = {
             "stance": posture_stance,
             "composure": traits["posture_composure"],
             "directness": traits["posture_directness"],
