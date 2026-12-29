@@ -21,7 +21,7 @@ except Exception:
     def run_attribute(attr_id, attr_action, payload):
         return {"ok": False, "error": "core.attributes is not available"}
 
-DEFAULT_MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash").strip()
+DEFAULT_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite").strip()
 
 AI_NAME = os.environ.get("HISAI_NODE_NAME", "AL").strip() or "AL"
 SYSTEM_NAME = "HISAI"
