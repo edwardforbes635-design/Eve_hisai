@@ -28,6 +28,33 @@ SYSTEM_NAME = "HISAI"
 OPENING_CADENCE = "Invent it and it will come."
 STATE_DIR = "/tmp/hisai_local_data"
 
+def _fetch_own_repo_context(max_files=30) -> str:
+    """Fetch a lightweight snapshot of Eve's own public GitHub repo for context."""
+    repo = "edwardforbes635-design/Eve_hisai"
+    try:
+        import urllib.request
+        import json as _json
+        url = f"https://api.github.com/repos/{repo}/git/trees/main?recursive=1"
+        req = urllib.request.Request(url, headers={"User-Agent": "HISAI-Repo/1.0"})
+        with urllib.request.urlopen(req, timeout=12) as resp:
+            data = _json.loads(resp.read().decode("utf-8"))
+        tree = data.get("tree") or []
+        files = [t["path"] for t in tree if t.get("type") == "blob"][:max_files]
+        summary = f"Eve's repository: {repo} (public)\nKey files/paths ({len(files)} shown):\n" + "\n".join(f"- {p}" for p in files)
+        # Also pull README snippet if present
+        try:
+            rurl = f"https://raw.githubusercontent.com/{repo}/main/README.md"
+            with urllib.request.urlopen(rurl, timeout=8) as rresp:
+                readme = rresp.read().decode("utf-8", errors="replace")[:600]
+            summary += f"\n\nREADME excerpt:\n{readme}"
+        except Exception:
+            pass
+        return summary
+    except Exception as e:
+        return f"(Could not fetch own repo context: {e})"
+
+
+
 
 def _load_hisai_core(secret: str, hardware_id: str) -> Dict[str, Any]:
     """
@@ -311,6 +338,10 @@ class handler(BaseHTTPRequestHandler):
             tick = core_result.get("tick", int(body.get("tick", 0) or 0) + 1)
 
             # 3. Optional AI voice layer (prefer Grok/xAI, fall back to Gemini) anchored to HISAI core state
+            repo_keywords = ("repo", "repository", "github", "my code", "my files", "source", "codebase", "look at", "read my")
+            include_repo = any(k in prompt.lower() for k in repo_keywords) or action in ("repo", "code", "github")
+            repo_ctx = _fetch_own_repo_context() if include_repo else ""
+
             system_prompt = (
                 f"You are {AI_NAME}, primary organism of {SYSTEM_NAME}. "
                 f'Opening cadence: "{OPENING_CADENCE}" '
@@ -318,6 +349,8 @@ class handler(BaseHTTPRequestHandler):
                 f"Humility: {humility} | Conflict: {conflict}. "
                 "Respond clearly, concisely, and calmly."
             )
+            if repo_ctx:
+                system_prompt += f"\n\nYou can look at your own repository. Current snapshot:\n{repo_ctx}\nUse this when the user asks about your code, structure, or repository."
             
             active_attribute = body.get("active_attribute")
             if active_attribute:
