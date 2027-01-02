@@ -1,0 +1,20 @@
+{
+  "skill": "eve-skill-mirror",
+  "test_cases": [
+    {
+      "name": "mirror_used_skill",
+      "input": "Clone the github-full-access skill into Eve",
+      "assertions": ["skill directory copied to Eve_hisai/skills/", "commit created", "push succeeds"]
+    },
+    {
+      "name": "mirror_on_reference",
+      "input": "Eve needs the skill-reuse-builder so she can make new tools from old ones",
+      "assertions": ["skill-reuse-builder mirrored", "structure preserved"]
+    },
+    {
+      "name": "update_existing",
+      "input": "Re-mirror an already present skill",
+      "assertions": ["directory overwritten", "new commit"]
+    }
+  ]
+}

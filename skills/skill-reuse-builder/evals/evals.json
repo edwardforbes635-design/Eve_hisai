@@ -1,0 +1,20 @@
+{
+  "skill": "skill-reuse-builder",
+  "test_cases": [
+    {
+      "name": "build_from_mental_and_eve",
+      "input": "Build a skill that reuses mental-wareness framing and clones into Eve for a new secretary idea",
+      "assertions": ["Scans skills", "Reuses DNA/box patterns", "Inits new skill", "Clones to Eve_Hisai_2"]
+    },
+    {
+      "name": "adapt_github_vercel",
+      "input": "Need a skill that reuses github-full-access and vercel-full-access to auto-deploy new idea apps",
+      "assertions": ["Identifies reusable auth/deploy scripts", "Composes new SKILL.md", "Includes Eve clone step"]
+    },
+    {
+      "name": "simple_line_skill",
+      "input": "Create a basic line-code skill for quick WhatsApp note capture by reusing existing patterns",
+      "assertions": ["Uses minimal init", "Frames as line code", "Validates structure"]
+    }
+  ]
+}

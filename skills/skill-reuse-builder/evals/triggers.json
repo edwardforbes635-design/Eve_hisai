@@ -1,0 +1,9 @@
+{
+  "skill": "skill-reuse-builder",
+  "test_cases": [
+    {"input": "Build a skill that reuses other skills to create new ones as needed", "should_trigger": true},
+    {"input": "Reuse existing skills for a new Eve capability", "should_trigger": true},
+    {"input": "Compose a dynamic skill from mental-wareness and cloner", "should_trigger": true},
+    {"input": "What's the weather today?", "should_trigger": false}
+  ]
+}

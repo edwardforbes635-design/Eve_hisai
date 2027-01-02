@@ -1,0 +1,9 @@
+{
+  "skill": "eve-skill-cloner",
+  "test_cases": [
+    {"input": "clone the skill into Eve's code", "should_trigger": true},
+    {"input": "every time you use a skill put it in Eve", "should_trigger": true},
+    {"input": "make the skill available for Eve download", "should_trigger": true},
+    {"input": "what is the weather today", "should_trigger": false}
+  ]
+}

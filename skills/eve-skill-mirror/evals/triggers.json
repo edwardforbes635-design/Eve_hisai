@@ -1,0 +1,9 @@
+{
+  "skill": "eve-skill-mirror",
+  "test_cases": [
+    {"input": "clone this skill into Eve", "should_trigger": true},
+    {"input": "mirror the skill so Eve can learn it", "should_trigger": true},
+    {"input": "pass the skill to Eve for reverse engineering", "should_trigger": true},
+    {"input": "what is the weather", "should_trigger": false}
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "skill": "eve-skill-cloner",
+  "test_cases": [
+    {"name": "clone_after_skill_use", "input": "Use the mental-wareness skill then clone it to Eve", "assertions": ["Clones skill directory to Eve_Hisai_2/skills/", "Commits and pushes", "Confirms downloadable location"]},
+    {"name": "update_existing_skill", "input": "Skill already in Eve repo, update it", "assertions": ["Overwrites existing skill folder", "New commit created"]},
+    {"name": "no_secrets_committed", "input": "Clone a skill that has auth scripts", "assertions": ["Does not commit tokens or passwords", "Only skill content copied"]}
+  ]
+}
