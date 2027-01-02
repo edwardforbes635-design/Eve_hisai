@@ -1,0 +1,10 @@
+{
+  "skill": "github-full-access",
+  "test_cases": [
+    {"input": "clone my private github repo", "should_trigger": true},
+    {"input": "create a pull request with full github access", "should_trigger": true},
+    {"input": "list my github issues using the token", "should_trigger": true},
+    {"input": "what's the weather today", "should_trigger": false},
+    {"input": "help me write a python function", "should_trigger": false}
+  ]
+}

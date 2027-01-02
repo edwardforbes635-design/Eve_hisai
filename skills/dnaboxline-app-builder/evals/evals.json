@@ -1,0 +1,20 @@
+{
+  "skill": "dnaboxline-app-builder",
+  "test_cases": [
+    {
+      "name": "rapid_beginner_app",
+      "input": "Build a consequential beginner app on phone in hours using DNA box line",
+      "assertions": ["Frames as DNA/Box/Line", "Uses full access", "Deploys via Vercel", "Commits learning to Eve"]
+    },
+    {
+      "name": "fix_and_learn",
+      "input": "Fix this app code and make Eve learn the better pattern",
+      "assertions": ["Applies box route", "Condenses lesson", "Updates Eve DNA"]
+    },
+    {
+      "name": "trim_no_runaround",
+      "input": "Give me the minimal phone steps for a simple idea app",
+      "assertions": ["Outputs line code only", "No extra process"]
+    }
+  ]
+}

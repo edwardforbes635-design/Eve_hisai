@@ -1,0 +1,21 @@
+{
+  "skill": "vercel-full-access",
+  "test_cases": [
+    {
+      "input": "deploy to vercel",
+      "should_trigger": true
+    },
+    {
+      "input": "get my vercel token status",
+      "should_trigger": true
+    },
+    {
+      "input": "list vercel projects",
+      "should_trigger": true
+    },
+    {
+      "input": "what is the weather",
+      "should_trigger": false
+    }
+  ]
+}

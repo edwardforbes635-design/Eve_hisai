@@ -1,0 +1,20 @@
+{
+  "skill": "vercel-full-access",
+  "test_cases": [
+    {
+      "name": "load_token_and_whoami",
+      "input": "Check my Vercel account status",
+      "assertions": ["Sources auth.sh", "Runs vercel whoami or API call without exposing token"]
+    },
+    {
+      "name": "deploy_project",
+      "input": "Deploy this project to Vercel production",
+      "assertions": ["Uses VERCEL_TOKEN from sourced script", "Does not hardcode or print token"]
+    },
+    {
+      "name": "list_deployments",
+      "input": "List recent Vercel deployments",
+      "assertions": ["Authenticates via hidden token", "Returns project/deployment info"]
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "skill": "github-full-access",
+  "test_cases": [
+    {
+      "name": "load_token_and_status",
+      "input": "Check my GitHub authentication status using the full access token",
+      "assertions": ["sources auth.sh", "runs gh auth status", "does not print the token"]
+    },
+    {
+      "name": "clone_private_repo",
+      "input": "Clone the private repository myorg/my-private-repo",
+      "assertions": ["sources auth.sh", "uses token in clone URL or gh repo clone", "succeeds without exposing token"]
+    },
+    {
+      "name": "create_issue",
+      "input": "Create an issue titled 'Test from skill' in myorg/myrepo",
+      "assertions": ["sources auth.sh", "uses gh issue create", "token remains hidden"]
+    }
+  ]
+}

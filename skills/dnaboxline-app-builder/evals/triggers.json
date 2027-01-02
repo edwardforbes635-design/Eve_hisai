@@ -1,0 +1,9 @@
+{
+  "skill": "dnaboxline-app-builder",
+  "test_cases": [
+    {"input": "Build a sleek DNA box line app for beginners", "should_trigger": true},
+    {"input": "Make Eve learn from this code fix", "should_trigger": true},
+    {"input": "Rapid phone app with full access no runaround", "should_trigger": true},
+    {"input": "What's for dinner?", "should_trigger": false}
+  ]
+}
